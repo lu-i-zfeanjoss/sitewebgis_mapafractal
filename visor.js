@@ -55,6 +55,19 @@ const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 200);
 const orb = { az: -0.55, pol: 1.0, raio: 12, alvo: new THREE.Vector3() };          // estado
 const meta = { az: -0.55, pol: 1.0, raio: 12, alvo: new THREE.Vector3() };         // para onde vai
 let giro = false, modo = 'pilha', escolhida = null, nomeCidade = '';
+// folhas escolhidas: com Ctrl (ou Cmd) o clique junta folhas à escolha, para ver duas ou mais ao mesmo tempo;
+// `escolhida` é a última clicada (opacidade e ampliações seguem por ela)
+const selecao = new Set();
+function escolher(i, ev) {
+  if (i === null || i === undefined || !placas[i]?.ligada) { selecao.clear(); escolhida = null; destacar(); return; }
+  if (ev && (ev.ctrlKey || ev.metaKey)) {
+    if (escolhida !== null) selecao.add(escolhida);
+    if (selecao.has(i)) selecao.delete(i); else selecao.add(i);
+    escolhida = selecao.has(i) ? i : ([...selecao].at(-1) ?? null);
+  } else if (escolhida === i && selecao.size <= 1) { selecao.clear(); escolhida = null; }
+  else { selecao.clear(); selecao.add(i); escolhida = i; }
+  destacar();
+}
 let ampliacoes = [], mural = null, ampEscolhida = null;   // ampliações (pontos de emaranhamento) e a ligação com o mural
 const placas = [];                // { dados, grupo, folha, fundo, borda, etiqueta, ligada, pos: Vector3 }
 
@@ -138,7 +151,7 @@ function criarPlaca(dados, i, textura) {
   rotulo.innerHTML = '<i></i><span class="pil"><b></b><span></span></span>';
   rotulo.querySelector('b').textContent = cod;
   rotulo.querySelector('.pil span').textContent = nome.charAt(0).toUpperCase() + nome.slice(1);
-  rotulo.onclick = () => { escolhida = escolhida === i ? null : i; destacar(); };
+  rotulo.onclick = ev => escolher(i, ev);
   document.getElementById('rotulos').append(rotulo);
   // anel da ampliação escolhida: aparece em todas as folhas que repetem as ampliações
   let anel = null;
@@ -297,6 +310,7 @@ function dispor() {
   });
   dispor.ext = ext;
   enquadrar();
+  if (selecao.size && ampEscolhida === null) enquadrarEscolha();   // a escolha continua enquadrada ao trocar o modo
 }
 
 function enquadrar() {
@@ -311,6 +325,25 @@ function enquadrar() {
   meta.alvo.set(modo === 'aberto' ? 0 : abaL / 2, e.y / 2 - (chapado ? 0 : 0.2), 0);   // folga para as etiquetas e os botões
   if (enquadrar.modo !== modo || enquadrar.repor) { meta.az = vis.az; meta.pol = vis.pol; enquadrar.modo = modo; enquadrar.repor = false; }
   focarAmpliacao();
+}
+
+// enquadramento das folhas escolhidas: a câmera vai até elas, o giro para e a vista fica parada nelas;
+// sem escolha, volta à vista do conjunto
+function enquadrarEscolha() {
+  const esc = [...selecao].map(i => placas[i]).filter(p => p?.ligada);
+  if (!esc.length) { if (enquadrarEscolha.ativo) { enquadrarEscolha.ativo = false; enquadrar(); } return; }
+  enquadrarEscolha.ativo = true;
+  if (giro) { giro = false; btGiro.setAttribute('aria-pressed', 'false'); }
+  const xs = esc.map(p => p.pos.x), ys = esc.map(p => p.pos.y), zs = esc.map(p => p.pos.z);
+  const A = Math.max(...esc.map(p => p.A || 3));
+  const ext = { x: Math.max(...xs) - Math.min(...xs) + L + abaL, y: Math.max(...ys) - Math.min(...ys), z: Math.max(...zs) - Math.min(...zs) + A };
+  const chapado = modo === 'aberto' || modo === 'plano';
+  const meio = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const alto = chapado ? ext.z : ext.z * Math.cos(meta.pol) + ext.y + 1.2;
+  const largo = (ext.x + (chapado ? 0 : ext.z * 0.5)) / aspectoLivre;
+  vel = 2.6;
+  meta.raio = Math.max(alto, largo) / (2 * meio) * (chapado ? 1.08 : 1.15) + 0.6;
+  meta.alvo.set((Math.max(...xs) + Math.min(...xs)) / 2 + (modo === 'aberto' ? 0 : abaL / 2), (Math.max(...ys) + Math.min(...ys)) / 2, (Math.max(...zs) + Math.min(...zs)) / 2);
 }
 
 // posição da ampliação dentro da placa (a folha de desenho em mm vira a placa da cena)
@@ -412,15 +445,18 @@ function focarAmpliacao() {
 
 // acende a folha em foco (a que está sob o mouse ou, sem ela, a escolhida) e apaga as outras
 function realcar() {
-  const foco = sobre ?? escolhida;
-  for (const p of placas) {
-    const apagada = foco !== null && placas[foco] !== p;
+  const varias = selecao.size > 1;
+  const foco = varias ? null : (sobre ?? escolhida);
+  const acesas = varias ? new Set([...selecao, ...(sobre !== null ? [sobre] : [])]) : null;
+  for (const [i, p] of placas.entries()) {
+    const apagada = varias ? !acesas.has(i) : (foco !== null && placas[foco] !== p);
     p.grupo.visible = p.ligada;
-    p.alfa = apagada ? 0.16 : 1;
-    p.borda.material.color.setHex(foco !== null && !apagada ? COR.destaque : COR.tinta);
-    p.etiqueta.classList.toggle('acesa', foco !== null && !apagada);
+    p.alfa = apagada ? (varias ? 0.05 : 0.16) : 1;
+    const acende = (varias || foco !== null) && !apagada;
+    p.borda.material.color.setHex(acende ? COR.destaque : COR.tinta);
+    p.etiqueta.classList.toggle('acesa', acende);
   }
-  [...lista.children].forEach((li, i) => li.classList.toggle('acesa', i === foco));
+  [...lista.children].forEach((li, i) => li.classList.toggle('acesa', varias ? acesas.has(i) : i === foco));
 }
 function pairar(i) {
   if (i !== null && !placas[i]?.ligada) i = null;
@@ -432,11 +468,11 @@ function pairar(i) {
 function destacar() {
   realcar();
   [...lista.children].forEach((li, i) => {
-    li.classList.toggle('escolhida', i === escolhida);
-    li.querySelector('button').setAttribute('aria-expanded', String(i === escolhida));
+    li.classList.toggle('escolhida', selecao.has(i));
+    li.querySelector('button').setAttribute('aria-expanded', String(selecao.has(i)));
   });
   sincronizarOpacidade();
-  if (ampEscolhida !== null) enquadrar();
+  if (ampEscolhida !== null) enquadrar(); else enquadrarEscolha();
   rodape();
 }
 
@@ -447,7 +483,7 @@ function montarLista() {
     linha.className = 'linha';
     const cx = Object.assign(document.createElement('input'), { type: 'checkbox', checked: true, id: `folha-${i}` });
     cx.setAttribute('aria-label', `Mostrar ${d.titulo}`);
-    cx.onchange = () => { p.ligada = cx.checked; if (!p.ligada && escolhida === i) escolhida = null; destacar(); dispor(); };
+    cx.onchange = () => { p.ligada = cx.checked; if (!p.ligada) { selecao.delete(i); if (escolhida === i) escolhida = [...selecao].at(-1) ?? null; } destacar(); dispor(); };
     const bt = document.createElement('button');
     bt.type = 'button';
     const disco = Object.assign(document.createElement('span'), { className: 'disco' });
@@ -461,7 +497,7 @@ function montarLista() {
     tit.style.setProperty('--cor', CORES_FOLHA[i % CORES_FOLHA.length]);
     tit.append(Object.assign(document.createElement('b'), { textContent: cod }), ' ' + nome.charAt(0).toUpperCase() + nome.slice(1));
     bt.append(tit);
-    bt.onclick = () => { if (!p.ligada) return; escolhida = escolhida === i ? null : i; destacar(); };
+    bt.onclick = ev => { if (p.ligada) escolher(i, ev); };
     linha.append(cx, bt);
     li.onpointerenter = () => pairar(i);
     li.onpointerleave = () => pairar(null);
@@ -726,8 +762,8 @@ function clicar(e) {
   }
   if (ampEscolhida !== null) { escolherAmpliacao(null); return; }   // clique fora da ampliação: ela desce e a seleção se desfaz
   const i = alvos[0] ? alvos[0].object.userData.placa : null;
-  escolhida = i === escolhida ? null : i;
-  destacar();
+  if (i === null && (e.ctrlKey || e.metaKey)) return;           // Ctrl no vazio não desfaz a escolha
+  escolher(i === undefined ? null : i, e);
 }
 // Esc também solta a ampliação (as janelas abertas fecham primeiro, pelo próprio navegador)
 addEventListener('keydown', ev => {
