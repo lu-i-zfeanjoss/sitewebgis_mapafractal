@@ -196,6 +196,7 @@ function criarPlaca(dados, i, textura) {
 const SVGNS = 'http://www.w3.org/2000/svg';
 const svgEl = (tag, attrs = {}) => { const e = document.createElementNS(SVGNS, tag); for (const [k, v] of Object.entries(attrs)) if (v !== undefined && v !== null) e.setAttribute(k, v); return e; };
 const PT_MM = 25.4 / 72;
+const LEG_PISO_PX = 11;            // corpo mínimo dos textos da legenda na tela
 const ALINHA_H = { 1: 'left', 2: 'right', 4: 'center', 8: 'justify' };
 const ALINHA_V = { 32: 'flex-start', 64: 'flex-end', 128: 'center' };
 let nPadrao = 0;
@@ -254,6 +255,7 @@ function simbolo(svg, defs, o) {
     }
   }
   svg.append(g);
+  return g;
 }
 
 function desenharLegenda(leg, titulo) {
@@ -266,7 +268,7 @@ function desenharLegenda(leg, titulo) {
   svg.append(defs);
   caixa.append(svg);
   for (const o of leg.objetos) {
-    if (o.tipo !== 'texto') { simbolo(svg, defs, o); continue; }
+    if (o.tipo !== 'texto') { const g = simbolo(svg, defs, o); g.dataset.x = o.x; g.dataset.y = o.y; g.dataset.h = o.h; continue; }
     if (!o.html.trim()) continue;
     const t = elem('div', { className: 'lt' }), miolo = elem('span');
     miolo.innerHTML = o.html;                              // só <b>, <i>, <br> e afins: o resto já sai escapado do legenda_qgis.py
@@ -274,13 +276,37 @@ function desenharLegenda(leg, titulo) {
     Object.assign(t.style, {
       left: `${(o.x + o.mx) / W * 100}%`, top: `${(o.y + o.my) / H * 100}%`, width: `${(o.w - 2 * o.mx) / W * 100}%`,
       height: `${(o.h - 2 * o.my) / H * 100}%`, fontFamily: `'${o.fonte}', var(--${o.fonte === 'Montserrat' ? 'sans' : 'serif'})`,
-      fontSize: `${o.pt * PT_MM / W * 100}cqw`, fontWeight: o.peso, fontStyle: o.italico ? 'italic' : 'normal', color: o.cor,
+      fontSize: `max(${o.pt * PT_MM / W * 100}cqw, ${LEG_PISO_PX}px)`, fontWeight: o.peso, fontStyle: o.italico ? 'italic' : 'normal', color: o.cor,
       textAlign: ALINHA_H[o.ha & 15] || 'left', justifyContent: ALINHA_V[o.va & 224] || 'flex-start',
       letterSpacing: o.espaco ? `${o.espaco * PT_MM / W * 100}cqw` : null,
     });
+    t.dataset.y = o.y + o.my; t.dataset.h = o.h - 2 * o.my;
     caixa.append(t);
   }
+  caixa._leg = { W, H };
+  new ResizeObserver(() => acomodarLegenda(caixa)).observe(caixa);
+  document.fonts?.ready.then(() => acomodarLegenda(caixa));
   return caixa;
+}
+// a legenda é desenhada em mm, como no layout do QGIS; no painel, o corpo de 6 a 9 pt viraria 5 a 7 px. Os textos
+// têm um piso (LEG_PISO_PX) e, quando o texto maior não cabe na caixa, tudo o que vem abaixo desce o que faltou
+// (o maior empurrão de cada faixa, para não somar textos lado a lado); a legenda cresce na altura e nada se sobrepõe
+function acomodarLegenda(caixa) {
+  const { W, H } = caixa._leg, larg = caixa.clientWidth;
+  if (!larg) return;
+  const s = larg / W;                                          // px por mm
+  const textos = [...caixa.querySelectorAll('.lt')].map(t => ({ t, y: +t.dataset.y, h: +t.dataset.h }));
+  for (const x of textos) { x.t.style.height = 'auto'; x.t.style.top = `${x.y * s}px`; }
+  for (const x of textos) x.h2 = Math.max(x.h, (x.t.firstChild.scrollHeight + 1) / s);
+  textos.sort((a, b) => a.y - b.y);
+  const feitos = [];                                           // [fundo original, fundo novo]
+  const empurrao = y => feitos.reduce((m, [b0, b1]) => (b0 <= y + 0.3 ? Math.max(m, b1 - b0) : m), 0);
+  for (const x of textos) { x.d = empurrao(x.y); feitos.push([x.y + x.h, x.y + x.d + x.h2]); }
+  for (const x of textos) { x.t.style.top = `${(x.y + x.d) * s}px`; x.t.style.height = `${x.h2 * s}px`; }
+  for (const g of caixa.querySelectorAll('svg > g[data-y]')) g.setAttribute('transform', `translate(${g.dataset.x} ${+g.dataset.y + empurrao(+g.dataset.y)})`);
+  const H2 = H + empurrao(H);
+  caixa.style.aspectRatio = `${W} / ${H2}`;
+  caixa.querySelector('svg').setAttribute('viewBox', `0 0 ${W} ${H2}`);
 }
 
 // --- disposição ---------------------------------------------------------------------------------------------
