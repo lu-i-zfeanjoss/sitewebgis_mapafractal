@@ -56,7 +56,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:16px}
   transform:rotate(var(--g,-2deg));transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
 .tira::before{content:"";position:absolute;inset:.1em -.02em .04em;z-index:-1;background:var(--fita) var(--grao);
   filter:url(#fibra-leve);box-shadow:3px 3px 0 var(--sombra-recorte)}
-.texto h1 .tira{display:inline-block}.texto h1>span .tira{color:var(--terracotta)}
+.texto h1 .tira{display:inline-block}.lede .tira{padding:0 .22em;margin:0 .3em 0 .1em;color:var(--charcoal-brown);font-style:italic}.lede .tira::before{inset:.12em -.04em .04em}.lede strong{font-weight:700;color:var(--charcoal-brown)}.lede:hover .tira{transform:rotate(calc(var(--g,-2deg) * -1.4))}.texto h1 .palavra{font-style:normal;white-space:nowrap}.texto h1>span .tira{color:var(--terracotta)}
 .texto h1:hover .tira{transform:rotate(calc(var(--g,-2deg) * -1.4)) translateY(-.04em)}
 .colagem{position:relative;height:clamp(190px,24vw,250px);margin:6px 0 4px;max-width:520px}
 .peca{position:absolute;transform:translate(calc(var(--px,0) * var(--fundo,1) * 1px),calc(var(--py,0) * var(--fundo,1) * 1px)) rotate(var(--g,0deg));
@@ -101,13 +101,57 @@ header{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .flutuam figcaption,.monte figcaption{opacity:0;transform:translateY(-4px);transition:opacity .3s ease,transform .3s ease;pointer-events:none}
 .flutuam .recorte:hover figcaption,.monte .recorte:hover figcaption{opacity:1;transform:none}
 .monte{position:relative;height:clamp(300px,34vw,460px);margin:clamp(20px,3vw,40px) calc(-1 * clamp(16px,4vw,56px)) 0}
-.monte .peca{z-index:var(--z,0);transition:transform .45s cubic-bezier(.2,1.3,.4,1)}
+.monte .peca{z-index:var(--z,0);transition:transform .45s cubic-bezier(.2,1.3,.4,1),opacity .4s ease,filter .4s ease}
 .monte .recorte:hover{transform:translateY(-14px) rotate(0deg) scale(1.14);z-index:999}
 .monte .peca.espera{opacity:0}
 .monte .peca.cai{animation:cai .8s cubic-bezier(.25,1.3,.45,1) both;animation-delay:var(--d,0s)}
 @keyframes cai{from{opacity:0;transform:translateY(-140px) rotate(calc(var(--g,0deg) + 24deg)) scale(1.15)}}
 @media (max-width:900px){.palco>.flutuam{display:none}}
 @media (prefers-reduced-motion:reduce){.boia{animation:none}.monte .peca.cai{animation:none}.monte .peca.espera{opacity:1}}
+
+/* janela da foto (pedido de 07/12): clique numa folha do acervo abre a foto grande, a ficha e o atalho para o mural */
+.dobra{cursor:pointer}
+.dobra:focus-visible{outline:3px solid var(--ochre);outline-offset:4px}
+#janela-foto{width:min(940px,calc(100vw - 32px));max-height:calc(100vh - 48px);padding:0;border:.67px solid #e4e0dc;border-radius:18px;
+  box-shadow:0 18px 60px #34363340;overflow:hidden;background:var(--papel)}
+#janela-foto[open]{display:grid;grid-template-columns:minmax(0,3fr) minmax(240px,2fr);animation:janela-surge .35s cubic-bezier(.2,.8,.2,1)}
+#janela-foto::backdrop{background:#34363366;backdrop-filter:blur(3px)}
+#janela-foto figure{margin:0;background:#2e2b28;display:flex;align-items:center;justify-content:center;min-height:320px}
+#janela-foto figure img{max-width:100%;max-height:calc(100vh - 48px);display:block;filter:grayscale(1)}
+#janela-foto .info{position:relative;padding:22px 22px 20px;display:flex;flex-direction:column;gap:10px;overflow-y:auto}
+#janela-foto .chapeu{font:700 10.67px/16px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--terracotta);margin:0}
+#janela-foto h2{font:700 19px/24px var(--sans);margin:0;color:var(--charcoal-brown)}
+#janela-foto dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:4px 0 0;font:14px/20px var(--serif)}
+#janela-foto dt{font:600 11px/20px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--texto-apoio)}
+#janela-foto dd{margin:0}
+#janela-foto .acoes{margin-top:auto;padding-top:8px;display:flex;gap:8px;flex-wrap:wrap}
+#janela-foto .acoes a,#janela-foto .acoes button{border:0;border-radius:999px;padding:9px 14px;cursor:pointer;font:600 12.5px/16px var(--sans);text-decoration:none}
+#janela-foto .ao-mural{background:var(--charcoal-brown);color:var(--papel)}
+#janela-foto .fechar{background:#3436330f;color:var(--charcoal-brown)}
+@keyframes janela-surge{from{opacity:0;transform:translateY(16px) scale(.98)}}
+@media (max-width:720px){#janela-foto[open]{grid-template-columns:1fr}#janela-foto figure{min-height:200px}#janela-foto figure img{max-height:50vh}}
+@media (prefers-reduced-motion:reduce){#janela-foto[open]{animation:none}}
+
+/* filtro por cidade (07/12): com o mouse num cartão, só as fotos daquela cidade ficam acesas; sem fotos, um aviso em papel */
+.dobra{transition:transform .45s cubic-bezier(.2,1.3,.4,1),opacity .4s ease,filter .4s ease}
+.dobra.apaga{opacity:.18;filter:blur(2px) saturate(.4)}
+.aviso-cidade{position:fixed;left:50%;top:18px;z-index:40;transform:translate(-50%,-14px) rotate(-1.5deg);opacity:0;pointer-events:none;
+  padding:9px 16px;background:var(--fita) var(--grao);filter:url(#fibra-leve);box-shadow:3px 3px 0 var(--sombra-recorte);
+  font:700 11px/16px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--charcoal-brown);transition:opacity .3s ease,transform .35s ease}
+.aviso-cidade.on{opacity:1;transform:translate(-50%,0) rotate(-1.5deg)}
+@media (hover:none){.aviso-cidade{display:none}}
+
+/* folha enquadrada (07/12): o clique prende a folha, que para de boiar e de seguir o ponteiro, endireita e ganha
+   moldura de papel com fita nas quinas de cima; uma por vez; clicar fora solta. A janela da foto abre junto. */
+.chamada,header{pointer-events:none}.chamada .texto,.chamada .cartoes,header>*{pointer-events:auto}
+.dobra.presa{transform:translateY(8px) rotate(0deg) scale(1.08) !important;z-index:1000 !important}
+.dobra.presa .boia{animation:none;filter:drop-shadow(0 2px 2px #3436333d) drop-shadow(6px 16px 22px #34363352)}
+.dobra.presa .folha{clip-path:none !important;outline:7px solid var(--papel-recorte);outline-offset:-1px}
+.dobra.presa .faces{opacity:.3}.dobra.presa .vinco{opacity:.35}
+.dobra.presa .boia::before,.dobra.presa .boia::after{content:"";position:absolute;top:-12px;width:46px;height:16px;z-index:3;background:var(--fita) var(--grao);opacity:.94;
+  filter:url(#fibra-leve);clip-path:polygon(0 12%,10% 0,20% 14%,30% 0,40% 12%,60% 12%,70% 0,80% 14%,90% 0,100% 12%,100% 88%,90% 100%,80% 86%,70% 100%,60% 88%,40% 88%,30% 100%,20% 86%,10% 100%,0 88%)}
+.dobra.presa .boia::before{left:-14px;transform:rotate(-34deg)}.dobra.presa .boia::after{right:-14px;transform:rotate(34deg)}
+.dobra.presa figcaption{opacity:1;transform:none;width:max(100%,210px)}
 
 /* cartões das cidades */
 .cartoes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;list-style:none;margin:0;padding:0}
@@ -181,7 +225,7 @@ footer{margin-top:32px;display:flex;justify-content:space-between;gap:16px;flex-
 </defs></svg>
 <main class="palco">
   <div class="fundo" id="fundo" aria-hidden="true"></div>
-  <div class="flutuam" id="flutuam" aria-hidden="true"></div>
+  <div class="flutuam" id="flutuam" aria-label="Fotos do acervo das (re)existências"></div>
   <header>
     <div class="marca"><i style="background:var(--umber)"></i><i style="background:var(--ochre)"></i><i style="background:var(--emerald-deep)"></i>Mapa-fractal</div>
     <p class="contagem"><b>03</b>cidades</p>
@@ -190,20 +234,20 @@ footer{margin-top:32px;display:flex;justify-content:space-between;gap:16px;flex-
   <section class="chamada">
     <div class="texto">
       <p class="rotulo">Dissertação de mestrado · PPGAU/UFBA</p>
-      <h1>Inven<span class="tira" style="--g:-3deg">(a)</span>ção e produ<span class="tira" style="--g:2.5deg">(a)</span>ção, <span>segreg<span class="tira" style="--g:-2deg">(a)</span>ção e <span class="tira" style="--g:3deg">(re)</span>existência</span></h1>
+      <h1><i class="palavra">Inven<span class="tira" style="--g:-3deg">(a)</span>ção</i> e <i class="palavra">produ<span class="tira" style="--g:2.5deg">(a)</span>ção,</i> <span><i class="palavra">segreg<span class="tira" style="--g:-2deg">(a)</span>ção</i> e <i class="palavra"><span class="tira" style="--g:3deg">(re)</span>existência</i></span></h1>
       <p class="sub">Idiossincrasias territoriais deformadas do racismo ambiental no interior paulista</p>
-      <p class="lede">Três cidades lidas pela contracartografia fractal, em folhas que se empilham:
-        lei, voto, tipologia, fogo, terra, água, ar, saúde e (re)existências.</p>
-      <p class="lede">Cada folha é uma camada transparente: sobrepostas, deixam ver onde o calor, a falta de árvore,
-        o esgoto e o ar mais pesado se encontram com os lugares onde mais moram pessoas pretas e pardas. Por cima de tudo,
-        as (re)existências: o carnaval, o futebol, as folias de reis, a capoeira, o movimento negro e os terreiros, que seguem
-        fazendo cidade. As fotos do acervo, abaixo, são delas.</p>
+      <p class="lede"><strong>Três cidades</strong> lidas pela <span class="tira" style="--g:-1.5deg">contracartografia fractal</span>, em folhas que se empilham:
+        <strong>lei, voto, tipologia, fogo, terra, água, ar, saúde</strong> e (re)existências.</p>
+      <p class="lede">Cada folha é uma <span class="tira" style="--g:1.5deg">camada transparente</span>: sobrepostas, deixam ver onde o calor, a falta de árvore,
+        o esgoto e o ar mais pesado se encontram com os lugares onde mais moram <strong>pessoas pretas e pardas</strong>. Por cima de tudo,
+        as <span class="tira" style="--g:-2deg">(re)existências</span>: o carnaval, o futebol, as folias de reis, a capoeira, o movimento negro e os terreiros, que <strong>seguem
+        fazendo cidade</strong>. As fotos do acervo, abaixo, são delas.</p>
       <div class="hachura" aria-hidden="true"></div>
     </div>
 
     <ul class="cartoes" aria-label="Cidades">
       <li>
-        <a class="cartao" href="mapa.html?cidade=catanduva">
+        <a class="cartao" data-cidade="catanduva" href="mapa.html?cidade=catanduva">
           <div class="img" id="img-catanduva" aria-hidden="true"></div>
           <div class="topo"><span class="num">01</span><span class="estado pronta">Folhas prontas</span></div>
           <div class="pe">
@@ -214,7 +258,7 @@ footer{margin-top:32px;display:flex;justify-content:space-between;gap:16px;flex-
         </a>
       </li>
       <li>
-        <div class="cartao breve marilia" aria-disabled="true">
+        <div class="cartao breve marilia" data-cidade="marilia" data-nome="Marília" aria-disabled="true">
           <div class="vazio" aria-hidden="true"></div>
           <div class="topo"><span class="num">02</span><span class="estado breve">Em preparação</span></div>
           <div class="pe">
@@ -224,7 +268,7 @@ footer{margin-top:32px;display:flex;justify-content:space-between;gap:16px;flex-
         </div>
       </li>
       <li>
-        <div class="cartao breve araraquara" aria-disabled="true">
+        <div class="cartao breve araraquara" data-cidade="araraquara" data-nome="Araraquara" aria-disabled="true">
           <div class="vazio" aria-hidden="true"></div>
           <div class="topo"><span class="num">03</span><span class="estado breve">Em preparação</span></div>
           <div class="pe">
@@ -242,6 +286,19 @@ footer{margin-top:32px;display:flex;justify-content:space-between;gap:16px;flex-
     <span>Folhas exportadas do QGIS; nada é recalculado no site.</span>
   </footer>
 </main>
+<p class="aviso-cidade" id="aviso-cidade" role="status" aria-live="polite"></p>
+<dialog id="janela-foto" aria-labelledby="jf-titulo">
+  <figure><img id="jf-img" alt=""></figure>
+  <div class="info">
+    <p class="chapeu" id="jf-chapeu"></p>
+    <h2 id="jf-titulo"></h2>
+    <dl id="jf-ficha"></dl>
+    <div class="acoes">
+      <a class="ao-mural" id="jf-mural" target="_blank" rel="noopener">Ver no mural das (re)existências ↗</a>
+      <button class="fechar" id="jf-fechar" type="button">Fechar</button>
+    </div>
+  </div>
+</dialog>
 <div class="cortina" id="cortina" role="status" aria-live="polite">
   <div class="carga">
     <p class="rotulo">Abrindo as folhas de</p>
@@ -348,19 +405,24 @@ montarColagem().catch(() => { muralD = false; });
 const COBERTA = /^(12-.*_W04|13-.*_W0[12]|16-.*_W(0[89]|10))_/;
 const CHAPEU = { '01': 'Carnaval', '02': 'Futebol', '03': 'Carnaval', '04': 'Carnaval', '05': 'Carnaval', '07': 'Carnaval', '10': 'Pastoral afro',
   '11': 'São Benedito', '12': 'Folia de Reis', '13': 'Capoeira', '14': 'Movimento Negro', '15': 'Movimento Negro', '16': 'Matriz africana' };
-const BOIAM = [   // [foto, esquerda %, topo % da primeira tela, largura px, altura ÷ largura, giro]
-  ['01-CAR-PER.RIT-NOM.MAR_R18_1958_01', 33, 3, 120, 0.8, -4],
-  ['05-CAR-PER.RIT-NOM_F01_2001_01', 49, 8, 96, 1.3, 3],
-  ['14-MOV-POL.EST-CON.ILI_C05_2019_01', 64, 3, 92, 1.3, -3],
-  ['13-CAP-PER.IDE-MAR_R15_1996_01', 78, 12, 132, 0.8, 4],
-  ['03-CAR-PER.MEM-MAR_C10_1968_01', 57, 22, 110, 0.82, -3],
-  ['11-REL-RIT.MEM-LIM_W03_2026_01', 89, 21, 86, 1.25, 3],
+const BOIAM = [   // [foto, esquerda %, altura no vão livre (0 = topo da tela, 1 = logo acima dos cartões), largura px, altura ÷ largura, giro]
+  ['01-CAR-PER.RIT-NOM.MAR_R18_1958_01', 33, 0.02, 120, 0.8, -4],
+  ['05-CAR-PER.RIT-NOM_F01_2001_01', 49, 0.12, 96, 1.3, 3],
+  ['14-MOV-POL.EST-CON.ILI_C05_2019_01', 64, 0.02, 92, 1.3, -3],
+  ['13-CAP-PER.IDE-MAR_R15_1996_01', 78, 0.18, 132, 0.8, 4],
+  ['03-CAR-PER.MEM-MAR_C10_1968_01', 57, 0.42, 110, 0.82, -3],
+  ['11-REL-RIT.MEM-LIM_W03_2026_01', 89, 0.36, 86, 1.25, 3],
+  // segunda fileira, no vão logo acima dos cartões (pedido de 07/12)
+  ['04-CAR-PER.IDE-MAR_C01_1960_01', 45, 0.96, 104, 0.82, 3],
+  ['12-REL-RIT.MEM-NOM_R02_2000_01', 70, 0.98, 92, 1.2, -3],
+  ['15-MOV-POL.IDE-TRA_W05_2025_01', 82, 0.94, 118, 0.8, 2.5],
+  ['01-CAR-PER.RIT-NOM.MAR_F07_2008_01', 95, 0.9, 80, 1.25, -2],
 ];
 function fotosDoMural(D) {
   const lista = [];
   for (const e of D.exp || []) for (const f of e.fotos || []) {
-    if (COBERTA.test(f[0])) lista.push({ id: f[0], n: e.n, ficha: f, src: `${raiz}mural/catanduva/coberta_${f[0]}.jpg`, coberta: true });
-    else if (D.img?.[f[0]]) lista.push({ id: f[0], n: e.n, ficha: f, src: D.img[f[0]] });
+    if (COBERTA.test(f[0])) lista.push({ id: f[0], n: e.n, cidade: 'catanduva', ficha: f, src: `${raiz}mural/catanduva/coberta_${f[0]}.jpg`, coberta: true });
+    else if (D.img?.[f[0]]) lista.push({ id: f[0], n: e.n, cidade: 'catanduva', ficha: f, src: D.img[f[0]] });
   }
   return lista;
 }
@@ -390,7 +452,79 @@ function dobrado(f, w, h, giro, seed) {
   const leg = el('figcaption');
   leg.append(Object.assign(document.createElement('b'), { textContent: f.ficha[1].split(/[:,(]/)[0] }), f.ficha[3] || '');
   fig.append(boia, leg);
+  fig.dataset.cidade = f.cidade || 'catanduva';
+  fig.tabIndex = 0; fig.setAttribute('role', 'button'); fig.setAttribute('aria-label', `Abrir a foto: ${f.ficha[1]}`);
+  fig.addEventListener('click', ev => { ev.stopPropagation(); prender(fig); abrirFoto(f); });
+  fig.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); prender(fig); abrirFoto(f); } });
   return fig;
+}
+// a janela da foto: foto grande, ficha (legenda, ano, fonte, experiência, quem) e o atalho para a ficha no mural
+const janelaFoto = document.getElementById('janela-foto');
+function prender(fig) {
+  for (const p of document.querySelectorAll('.dobra.presa')) if (p !== fig) p.classList.remove('presa');
+  fig.classList.add('presa');
+}
+// clicar fora de qualquer folha (e fora da janela) solta a enquadrada
+document.addEventListener('click', ev => {
+  if (janelaFoto.open || ev.target.closest('.dobra, #janela-foto')) return;
+  for (const p of document.querySelectorAll('.dobra.presa')) p.classList.remove('presa');
+});
+function abrirFoto(f) {
+  const e = (muralD && muralD.exp || []).find(x => x.n === f.n) || {};
+  const img = document.getElementById('jf-img'); img.src = f.src; img.alt = f.ficha[1];
+  document.getElementById('jf-chapeu').textContent = `${CHAPEU[f.n] || 'Acervo'} · ${anoDe(f.id)}`;
+  document.getElementById('jf-titulo').textContent = f.ficha[1];
+  const dl = document.getElementById('jf-ficha'); dl.replaceChildren();
+  for (const [rot, val] of [['Experiência', e.t ? `${e.n}. ${e.t}` : ''], ['Quem', e.quem], ['Quando', e.anos], ['Fonte', f.ficha[3]]]) {
+    if (!val) continue;
+    dl.append(Object.assign(document.createElement('dt'), { textContent: rot }), Object.assign(document.createElement('dd'), { textContent: val }));
+  }
+  document.getElementById('jf-mural').href = `${raiz}mural/catanduva/mural.html#e${f.n}`;
+  janelaFoto.showModal();
+}
+document.getElementById('jf-fechar').addEventListener('click', () => janelaFoto.close());
+janelaFoto.addEventListener('click', ev => { if (ev.target === janelaFoto) janelaFoto.close(); });
+// filtro por cidade: o mouse num cartão apaga as fotos das outras cidades; cidade sem foto ainda ganha o aviso
+const aviso = document.getElementById('aviso-cidade');
+for (const c of document.querySelectorAll('.cartao[data-cidade]')) {
+  c.addEventListener('mouseenter', () => {
+    const cid = c.dataset.cidade, figs = document.querySelectorAll('.flutuam .dobra, .monte .dobra');
+    let acesas = 0;
+    for (const f of figs) { const fora = f.dataset.cidade !== cid; f.classList.toggle('apaga', fora); if (!fora) acesas++; }
+    aviso.textContent = acesas ? '' : `Ainda sem fotos do acervo de ${c.dataset.nome || cid}`;
+    aviso.classList.toggle('on', !acesas);
+  });
+  c.addEventListener('mouseleave', () => {
+    for (const f of document.querySelectorAll('.dobra.apaga')) f.classList.remove('apaga');
+    aviso.classList.remove('on');
+  });
+}
+
+// as folhas que boiam nunca encostam no texto nem nos cartões: em telas mais baixas sobem para o vão livre,
+// e somem se não houver vão (o texto mede pela caixa das letras, e não pela coluna inteira)
+function afastar() {
+  const fl = document.getElementById('flutuam'); if (!fl || !fl.children.length) return;
+  const base = fl.getBoundingClientRect(), folga = 22;
+  const caixa = e => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); };
+  const obst = [...document.querySelectorAll('.texto > *:not(.hachura), .marca, .contagem')].map(caixa)
+    .concat([...document.querySelectorAll('.cartoes > li')].map(e => e.getBoundingClientRect()))
+    .filter(r => r.width && r.height)
+    .map(r => ({ l: r.left - base.left - folga, r: r.right - base.left + folga, t: r.top - base.top - folga, b: r.bottom - base.top + folga }));
+  const cart = document.querySelector('.cartoes').getBoundingClientRect(), fim = cart.top - base.top - folga;
+  for (const fig of fl.children) {
+    const w = fig.offsetWidth, h = fig.offsetHeight + 10;
+    const x = Math.min(parseFloat(fig.dataset.l) / 100 * fl.clientWidth, fl.clientWidth - w - 14);
+    fig.style.left = `${Math.round(x)}px`;
+    let y = 8 + parseFloat(fig.dataset.t) * Math.max(0, fim - h - 8);
+    for (let k = 0; k < 6; k++) {
+      const o = obst.find(o => x < o.r && x + w > o.l && y < o.b && y + h > o.t);
+      if (!o) break;
+      y = o.t - h;
+    }
+    const livre = y >= 4 && !obst.some(o => x < o.r && x + w > o.l && y < o.b && y + h > o.t);
+    fig.style.top = `${Math.round(y)}px`;
+    fig.style.visibility = livre ? '' : 'hidden';
+  }
 }
 async function montarFotos() {
   while (muralD === null) { await new Promise(r => setTimeout(r, 60)); }
@@ -404,8 +538,10 @@ async function montarFotos() {
     fig.style.setProperty('--fundo', (0.5 + (i % 3) * 0.35).toFixed(2));
     fig.firstChild.style.setProperty('--t', `${6 + (i % 4) * 1.3}s`); fig.firstChild.style.setProperty('--b', `${-i * 1.7}s`);
     fig.classList.add('colar'); fig.style.setProperty('--d', `${0.6 + i * 0.12}s`);
+    fig.dataset.t = t; fig.dataset.l = l;
     fl.append(fig);
   });
+  afastar(); addEventListener('resize', () => { clearTimeout(afastar.t); afastar.t = setTimeout(afastar, 150); });
   // o monte: as fotos se repetem até encher a faixa, mais juntas embaixo
   const monte = document.getElementById('monte'), W = monte.clientWidth, H = monte.clientHeight;
   const celular = W < 700, n = celular ? 16 : Math.round(W / 46), r = sorteio(1947);
