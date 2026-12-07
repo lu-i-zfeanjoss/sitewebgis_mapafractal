@@ -17,10 +17,7 @@ const cidade = (new URLSearchParams(location.search).get('cidade') || 'catanduva
 // pelo servir.py as placas vêm do mesmo endereço; fora dele (Visualização ao vivo do Dreamweaver, arquivo aberto
 // direto) o visor as pede ao servir.py, que precisa estar rodando
 const SERVIDOR = 'http://127.0.0.1:8181/';
-// no site publicado (GitHub Pages) e no servir.py, as placas vêm do mesmo endereço, por caminho relativo; só o
-// arquivo aberto direto e a prévia do Dreamweaver (outra porta em localhost) as pedem ao servir.py
-const raiz = location.protocol === 'file:' || (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)
-  && location.origin + '/' !== SERVIDOR) ? SERVIDOR : '';
+const raiz = location.origin + '/' === SERVIDOR ? '' : SERVIDOR;
 const base = raiz + `placas/${cidade}/`;
 // cópia local do mural das (re)existências (06_MAPAS/mapa_fractal/<cidade>/webgis/mural/mural.html): abre numa janela
 // sobre o visor; sem ela, o atalho abre o mural no claude.ai, em outra aba

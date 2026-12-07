@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+<meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Inven(a)ção e produ(a)ção, segreg(a)ção e (re)existência</title>
@@ -170,10 +171,7 @@ footer{margin-top:32px;display:flex;justify-content:space-between;gap:16px;flex-
 <script>
 // imagem do cartão e do fundo: a F0 frente de Catanduva, servida pelo servir.py (o mesmo endereço do visor)
 const SERVIDOR = 'http://127.0.0.1:8181/';
-// no site publicado (GitHub Pages) e no servir.py, as placas vêm do mesmo endereço, por caminho relativo; só o
-// arquivo aberto direto e a prévia do Dreamweaver (outra porta em localhost) as pedem ao servir.py
-const raiz = location.protocol === 'file:' || (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)
-  && location.origin + '/' !== SERVIDOR) ? SERVIDOR : '';
+const raiz = location.origin + '/' === SERVIDOR ? '' : SERVIDOR;
 const img = `url("${raiz}placas/catanduva/01_F0_frente.webp")`;
 document.getElementById('img-catanduva').style.backgroundImage = img;
 document.getElementById('fundo').style.backgroundImage = img;
