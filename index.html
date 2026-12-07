@@ -16,6 +16,8 @@
   --papel:#ffffff;--papel-tom:#fbf5ee;--texto:#000000;--texto-apoio:#525452;
   --charcoal-brown:#343633;--umber:#6b4226;--terracotta:#a9532f;--ochre:#cf7f2e;--emerald-deep:#3f8360;
   --taupe:#93867f;--fio-claro:#d4cfcc;
+  --papel-recorte:#fffdf8;--fita:#e9dcc4;--sombra-recorte:#93867f;
+  --grao:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='7'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .38  0 0 0 0 .30  0 0 0 .16 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
   --serif:"Book Antiqua","Palatino Linotype",Palatino,"URW Palladio L",serif;
   --sans:Montserrat,"Segoe UI",-apple-system,"Helvetica Neue",Arial,sans-serif}
 *{box-sizing:border-box;min-width:0}
@@ -37,12 +39,75 @@ header{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .contagem{font:600 13px/18px var(--sans);color:var(--texto-apoio)}
 .contagem b{font-size:28px;line-height:1;color:var(--charcoal-brown);margin-right:4px}
 
-.chamada{flex:1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,64px);align-items:center;margin-top:clamp(24px,5vh,64px)}
+.chamada{flex:1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,64px);align-items:end;margin-top:clamp(24px,5vh,64px)}
 .texto h1{margin:10px 0 14px;font:800 clamp(34px,4.4vw,64px)/1 var(--sans);letter-spacing:-.02em;color:var(--charcoal-brown)}
-.texto h1 span{display:block;color:var(--terracotta)}
+.texto h1>span{display:block;color:var(--terracotta)}
 .texto p.sub{margin:0 0 18px;max-width:30em;font:italic 22px/30px var(--serif);color:var(--charcoal-brown)}
 .texto p.lede{margin:0 0 24px;max-width:34em;font-size:18px;line-height:28px;color:var(--texto)}
 .hachura{height:8px;width:120px;border-radius:4px;background-image:repeating-linear-gradient(45deg,var(--ochre) 0 1.5px,transparent 1.5px 7px)}
+
+/* recortes de revista (D22 do Sistema Editorial): o título com tiras de papel coladas no "(a)" e no "(re)",
+   e embaixo uma colagem com retalhos rasgados de cor e duas fotos do acervo (corte reto com fita e papel rasgado).
+   O corte fica só no papel em volta da foto; fotos de pessoas em P&B neutro, sem tingir; fita só na quina,
+   longe de rosto; giro de até 3 graus; no máximo três recortes. Efeitos: entram como se fossem colados,
+   sobem ao passar o mouse e se mexem pouco com o ponteiro (profundidades diferentes). */
+.texto{position:relative}
+.tira{display:inline-block;position:relative;padding:0 .05em;margin:0 -.03em;color:var(--charcoal-brown);
+  transform:rotate(var(--g,-2deg));transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.tira::before{content:"";position:absolute;inset:.1em -.02em .04em;z-index:-1;background:var(--fita) var(--grao);
+  filter:url(#fibra-leve);box-shadow:3px 3px 0 var(--sombra-recorte)}
+.texto h1 .tira{display:inline-block}.texto h1>span .tira{color:var(--terracotta)}
+.texto h1:hover .tira{transform:rotate(calc(var(--g,-2deg) * -1.4)) translateY(-.04em)}
+.colagem{position:relative;height:clamp(190px,24vw,250px);margin:6px 0 4px;max-width:520px}
+.peca{position:absolute;transform:translate(calc(var(--px,0) * var(--fundo,1) * 1px),calc(var(--py,0) * var(--fundo,1) * 1px)) rotate(var(--g,0deg));
+  transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.peca.colar{animation:colar .7s cubic-bezier(.2,1.25,.4,1) both;animation-delay:var(--d,0s)}
+@keyframes colar{from{opacity:0;transform:translateY(-36px) rotate(calc(var(--g,0deg) - 9deg)) scale(1.1)}}
+.retalho{filter:url(#fibra)}
+.retalho i{position:absolute;inset:0}
+.retalho .alma{background:var(--papel-recorte)}
+.retalho .cor{background:var(--c) var(--grao);inset:3px}
+.recorte{cursor:default}
+.recorte .somb{position:absolute;inset:0;background:var(--sombra-recorte);transform:translate(5px,6px);transition:transform .35s ease;filter:url(#fibra-leve)}
+.recorte .papel{position:absolute;inset:0;background:var(--papel-recorte) var(--grao)}
+.recorte.rasgado .papel,.recorte.rasgado .somb{filter:url(#fibra)}
+.recorte img{position:absolute;display:block;object-fit:cover;filter:grayscale(1) contrast(1.04)}
+.recorte figcaption{position:absolute;left:0;top:100%;margin-top:10px;width:100%;font:500 10.5px/14px var(--sans);color:var(--texto-apoio)}
+.recorte figcaption b{display:block;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--terracotta)}
+.recorte:hover{transform:translate(calc(var(--px,0) * var(--fundo,1) * 1px - 3px),calc(var(--py,0) * var(--fundo,1) * 1px - 8px)) rotate(calc(var(--g,0deg) * .3));z-index:5}
+.recorte:hover .somb{transform:translate(9px,11px)}
+.fita{position:absolute;width:62px;height:18px;z-index:3;background:var(--fita) var(--grao);opacity:.92;filter:url(#fibra-leve);
+  clip-path:polygon(0 10%,8% 0,16% 12%,24% 0,32% 10%,40% 0,60% 0,68% 10%,76% 0,84% 12%,92% 0,100% 10%,100% 90%,92% 100%,84% 88%,76% 100%,68% 90%,60% 100%,40% 100%,32% 90%,24% 100%,16% 88%,8% 100%,0 90%)}
+@media (prefers-reduced-motion:reduce){.peca,.tira{transition:none}.peca.colar{animation:none}}
+
+/* fotos do acervo em toda a página (pedido de 07/12): folhas dobradas que boiam nos vazios da primeira tela
+   e um monte delas amontoadas no pé, que caem quando a página chega neles. Exceção pedida à D22:
+   mais de três recortes e giro maior no monte; ao passar o mouse, a foto vem para cima, endireita e aparece inteira. */
+.palco>.flutuam{position:absolute;left:0;top:0;width:100%;height:100vh;pointer-events:none}
+.flutuam .peca{pointer-events:auto}
+.boia{position:absolute;inset:0;animation:boia var(--t,7s) ease-in-out infinite alternate;animation-delay:var(--b,0s)}
+@keyframes boia{from{transform:translateY(-5px) rotate(-.8deg)}to{transform:translateY(6px) rotate(.8deg)}}
+.dobra .boia{filter:drop-shadow(0 1px 1px #3436332e) drop-shadow(4px 10px 14px #3436333d)}
+.dobra .folha{position:absolute;inset:0;background:#fbfaf7;overflow:hidden}
+.dobra .folha i{position:absolute;inset:0;pointer-events:none;transition:opacity .4s ease}
+.dobra img{position:absolute;inset:2px;width:calc(100% - 4px);height:calc(100% - 4px);object-fit:cover;filter:grayscale(1) contrast(1.06) brightness(1.03)}
+.dobra .faces{mix-blend-mode:overlay}
+.dobra .vinco{mix-blend-mode:hard-light;opacity:.9}
+.dobra .brilho{background:linear-gradient(var(--a,115deg),#0000 32%,#ffffff38 44%,#ffffff0a 52%,#0000 62%)}
+.dobra .etiq{position:absolute;left:8px;right:8px;bottom:7px;font:500 9px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#fff;
+  text-shadow:0 1px 3px #000a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dobra:hover .faces{opacity:.35}.dobra:hover .vinco{opacity:.4}
+.dobra figcaption{margin-top:8px;width:auto;min-width:100%;max-width:220px;padding:6px 9px;border-radius:8px;background:#fffdf8f2;box-shadow:0 6px 18px #34363329}
+.flutuam figcaption,.monte figcaption{opacity:0;transform:translateY(-4px);transition:opacity .3s ease,transform .3s ease;pointer-events:none}
+.flutuam .recorte:hover figcaption,.monte .recorte:hover figcaption{opacity:1;transform:none}
+.monte{position:relative;height:clamp(300px,34vw,460px);margin:clamp(20px,3vw,40px) calc(-1 * clamp(16px,4vw,56px)) 0}
+.monte .peca{z-index:var(--z,0);transition:transform .45s cubic-bezier(.2,1.3,.4,1)}
+.monte .recorte:hover{transform:translateY(-14px) rotate(0deg) scale(1.14);z-index:999}
+.monte .peca.espera{opacity:0}
+.monte .peca.cai{animation:cai .8s cubic-bezier(.25,1.3,.45,1) both;animation-delay:var(--d,0s)}
+@keyframes cai{from{opacity:0;transform:translateY(-140px) rotate(calc(var(--g,0deg) + 24deg)) scale(1.15)}}
+@media (max-width:900px){.palco>.flutuam{display:none}}
+@media (prefers-reduced-motion:reduce){.boia{animation:none}.monte .peca.cai{animation:none}.monte .peca.espera{opacity:1}}
 
 /* cartões das cidades */
 .cartoes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;list-style:none;margin:0;padding:0}
@@ -74,6 +139,13 @@ a.cartao:hover .img{transform:scale(1.05)}
 .onda{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:#ffffff80;pointer-events:none;
   transform:scale(0);animation:onda .7s ease-out forwards;z-index:3}
 @keyframes onda{to{transform:scale(40);opacity:0}}
+/* destaque ao passar o mouse: o cartão sob o mouse cresce e acende; os outros desfocam, apagam e recuam */
+@media (hover:hover){
+  .cartoes li{transition:filter .45s ease,opacity .45s ease,transform .45s cubic-bezier(.3,1.3,.5,1)}
+  .cartoes:has(.cartao:hover) li:not(:has(.cartao:hover)){filter:blur(5px) saturate(.6);opacity:.55;transform:scale(.95)}
+  .cartoes li:has(.cartao:hover){transform:scale(1.04);z-index:2}
+  .cartao.breve:hover{box-shadow:0 26px 60px #34363340}
+}
 .cartoes.indo li{transition:transform .5s ease,opacity .5s ease}
 .cartoes.indo li:not(.escolhido){opacity:.25;transform:translateY(18px) scale(.96)}
 .cartoes.indo li.escolhido .cartao{transform:translateY(-10px) scale(1.04);box-shadow:0 30px 70px #34363352}
@@ -99,12 +171,17 @@ footer{margin-top:32px;display:flex;justify-content:space-between;gap:16px;flex-
   .cartoes{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(78vw,300px);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
   .cartao{scroll-snap-align:start}
 }
-@media (prefers-reduced-motion:reduce){.cartao,.cartao .img,.cartoes.indo li,.cortina{transition:none}.onda{display:none}}
+@media (prefers-reduced-motion:reduce){.cartao,.cartao .img,.cartoes li,.cartoes.indo li,.cortina{transition:none}.onda{display:none}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="fibra" x="-6%" y="-6%" width="112%" height="112%"><feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="4" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="6" xChannelSelector="R" yChannelSelector="G"/></filter>
+  <filter id="fibra-leve" x="-4%" y="-4%" width="108%" height="108%"><feTurbulence type="fractalNoise" baseFrequency="0.12" numOctaves="3" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"/></filter>
+</defs></svg>
 <main class="palco">
   <div class="fundo" id="fundo" aria-hidden="true"></div>
+  <div class="flutuam" id="flutuam" aria-hidden="true"></div>
   <header>
     <div class="marca"><i style="background:var(--umber)"></i><i style="background:var(--ochre)"></i><i style="background:var(--emerald-deep)"></i>Mapa-fractal</div>
     <p class="contagem"><b>03</b>cidades</p>
@@ -113,10 +190,14 @@ footer{margin-top:32px;display:flex;justify-content:space-between;gap:16px;flex-
   <section class="chamada">
     <div class="texto">
       <p class="rotulo">Dissertação de mestrado · PPGAU/UFBA</p>
-      <h1>Inven(a)ção e produ(a)ção, <span>segreg(a)ção e (re)existência</span></h1>
+      <h1>Inven<span class="tira" style="--g:-3deg">(a)</span>ção e produ<span class="tira" style="--g:2.5deg">(a)</span>ção, <span>segreg<span class="tira" style="--g:-2deg">(a)</span>ção e <span class="tira" style="--g:3deg">(re)</span>existência</span></h1>
       <p class="sub">Idiossincrasias territoriais deformadas do racismo ambiental no interior paulista</p>
       <p class="lede">Três cidades lidas pela contracartografia fractal, em folhas que se empilham:
         lei, voto, tipologia, fogo, terra, água, ar, saúde e (re)existências.</p>
+      <p class="lede">Cada folha é uma camada transparente: sobrepostas, deixam ver onde o calor, a falta de árvore,
+        o esgoto e o ar mais pesado se encontram com os lugares onde mais moram pessoas pretas e pardas. Por cima de tudo,
+        as (re)existências: o carnaval, o futebol, as folias de reis, a capoeira, o movimento negro e os terreiros, que seguem
+        fazendo cidade. As fotos do acervo, abaixo, são delas.</p>
       <div class="hachura" aria-hidden="true"></div>
     </div>
 
@@ -155,6 +236,7 @@ footer{margin-top:32px;display:flex;justify-content:space-between;gap:16px;flex-
     </ul>
   </section>
 
+  <section class="monte" id="monte" aria-label="Fotos do acervo das (re)existências"></section>
   <footer>
     <span>Luiz Felipe dos Anjos · PPGAU/UFBA · 2026</span>
     <span>Folhas exportadas do QGIS; nada é recalculado no site.</span>
@@ -171,10 +253,189 @@ footer{margin-top:32px;display:flex;justify-content:space-between;gap:16px;flex-
 <script>
 // imagem do cartão e do fundo: a F0 frente de Catanduva, servida pelo servir.py (o mesmo endereço do visor)
 const SERVIDOR = 'http://127.0.0.1:8181/';
-const raiz = location.origin + '/' === SERVIDOR ? '' : SERVIDOR;
+// no site publicado (GitHub Pages) e no servir.py, as placas vêm do mesmo endereço, por caminho relativo; só o
+// arquivo aberto direto e a prévia do Dreamweaver (outra porta em localhost) as pedem ao servir.py
+const raiz = location.protocol === 'file:' || (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)
+  && location.origin + '/' !== SERVIDOR) ? SERVIDOR : '';
 const img = `url("${raiz}placas/catanduva/01_F0_frente.webp")`;
 document.getElementById('img-catanduva').style.backgroundImage = img;
 document.getElementById('fundo').style.backgroundImage = img;
+
+// colagem de recortes: fotos do acervo lidas da cópia local do mural (a mesma do visor), sem nada novo a gerar
+const RECORTES = [   // [foto, chapéu, tipo, posição em % da colagem, giro, fita nas quinas de cima]
+  ['12-REL-RIT.MEM-NOM_R08_1947_01', 'Folia de Reis · 1947', 'rasgado', { l: 0, t: 6, w: 52 }, -2.5, false],
+  ['02-FUT-PER.IDE-CON_R10_1963_01', 'Seleção Negra · 1963', 'reto', { l: 46, t: 20, w: 50 }, 2, true],
+];
+const RETALHOS = [ // retalhos rasgados de cor, só da paleta da revista (até três), atrás das fotos
+  { c: 'var(--ochre)', l: 30, t: 0, w: 34, h: 42, g: 4, s: 11 },
+  { c: 'var(--emerald-deep)', l: -3, t: -2, w: 20, h: 34, g: -5, s: 23 },
+  { c: 'var(--terracotta)', l: 78, t: 4, w: 20, h: 30, g: 7, s: 5 },
+];
+function sorteio(seed) { let x = seed >>> 0 || 1; return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return ((x >>> 0) % 10000) / 10000; }; }
+// borda rasgada: polígono com o rasgo só na margem (amp em px), devolvido como clip-path
+function rasgo(w, h, amp, seed) {
+  const r = sorteio(seed), p = [], passo = 4;
+  const j = () => amp * (0.35 + 0.65 * r());
+  for (let x = 0; x <= w; x += passo) p.push([x, j()]);
+  for (let y = 0; y <= h; y += passo) p.push([w - j(), y]);
+  for (let x = w; x >= 0; x -= passo) p.push([x, h - j()]);
+  for (let y = h; y >= 0; y -= passo) p.push([j(), y]);
+  return `polygon(${p.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(',')})`;
+}
+function el(tag, cls, estilo = {}) { const e = document.createElement(tag); if (cls) e.className = cls; Object.assign(e.style, estilo); return e; }
+let muralD = null;
+async function lerMural() {
+  let D = null;
+  try {
+    const t = await (await fetch(`${raiz}mural/catanduva/mural.html`)).text();
+    const i = t.indexOf('D={');
+    if (i >= 0) {                                              // o objeto de dados do mural, até a chave que o fecha
+      let n = 0, dentro = false, esc = false, k = i + 2;
+      for (; k < t.length; k++) {
+        const c = t[k];
+        if (dentro) { if (esc) esc = false; else if (c === '\\') esc = true; else if (c === '"') dentro = false; continue; }
+        if (c === '"') dentro = true; else if (c === '{') n++; else if (c === '}' && --n === 0) break;
+      }
+      D = JSON.parse(t.slice(i + 2, k + 1));
+    }
+  } catch (e) { D = null; }
+  return D;
+}
+async function montarColagem() {
+  const caixa = document.getElementById('colagem');
+  const D = await lerMural(); muralD = D || false;
+  if (!caixa) return;                                          // a colagem saiu da página (07/12): as fotos vão para o monte
+  const W = caixa.clientWidth, H = caixa.clientHeight;
+  let ordem = 0;
+  for (const r of RETALHOS) {
+    const w = r.w / 100 * W, h = r.h / 100 * H;
+    const p = el('div', 'peca retalho colar', { left: `${r.l}%`, top: `${r.t}%`, width: `${w}px`, height: `${h}px` });
+    p.style.setProperty('--g', `${r.g}deg`); p.style.setProperty('--fundo', '0.35'); p.style.setProperty('--d', `${ordem++ * 0.09}s`);
+    p.style.setProperty('--c', r.c);
+    p.style.clipPath = rasgo(w, h, 9, r.s);
+    p.append(el('i', 'alma'), el('i', 'cor'));
+    caixa.append(p);
+  }
+  if (!D) return;                                              // sem o mural: ficam só os retalhos
+  for (const [id, chapeu, tipo, pos, giro, fita] of RECORTES) {
+    const src = D.img?.[id];
+    const exp = D.exp.find(x => (x.fotos || []).some(f => f[0] === id));
+    const ficha = exp?.fotos.find(f => f[0] === id);
+    if (!src || !ficha) continue;
+    const w = pos.w / 100 * W, h = w * 0.64;
+    const fig = el('figure', `peca recorte ${tipo} colar`, { left: `${pos.l}%`, top: `${pos.t}%`, width: `${w}px`, height: `${h}px`, margin: 0 });
+    fig.style.setProperty('--g', `${giro}deg`); fig.style.setProperty('--fundo', '1'); fig.style.setProperty('--d', `${0.3 + ordem++ * 0.14}s`);
+    const somb = el('div', 'somb'), papel = el('div', 'papel');
+    const m = tipo === 'rasgado' ? 12 : 6;                     // margem de papel: o rasgo usa só ela, nunca entra na foto
+    if (tipo === 'rasgado') { const c = rasgo(w, h, m * 0.7, giro * 100 + 7); papel.style.clipPath = c; somb.style.clipPath = c; }
+    const img = el('img', '', { left: `${m}px`, top: `${m}px`, width: `${w - 2 * m}px`, height: `${h - 2 * m}px` });
+    img.src = src; img.alt = ficha[1];
+    const leg = el('figcaption');
+    leg.append(Object.assign(document.createElement('b'), { textContent: chapeu }), ficha[3]);
+    fig.append(somb, papel, img, leg);
+    if (fita) for (const [lado, g] of [['left', -32], ['right', 34]]) {
+      const ft = el('span', 'fita', { top: '-7px', [lado]: '-16px', transform: `rotate(${g}deg)` });
+      fig.append(ft);
+    }
+    caixa.append(fig);
+  }
+}
+montarColagem().catch(() => { muralD = false; });
+
+// fotos pelo resto da página: as que boiam na primeira tela e o monte no pé
+// fotos que só valem com os rostos cobertos (retalhos de papel, aprovados em 07/12): 12 W04, 13 W01 e W02 e as da experiência 16.
+// Usam a versão coberta (mural/<cidade>/coberta_<foto>.jpg, de 04.08.01.03.04_Rostos_Cobertos); sem ela, a foto não entra.
+const COBERTA = /^(12-.*_W04|13-.*_W0[12]|16-.*_W(0[89]|10))_/;
+const CHAPEU = { '01': 'Carnaval', '02': 'Futebol', '03': 'Carnaval', '04': 'Carnaval', '05': 'Carnaval', '07': 'Carnaval', '10': 'Pastoral afro',
+  '11': 'São Benedito', '12': 'Folia de Reis', '13': 'Capoeira', '14': 'Movimento Negro', '15': 'Movimento Negro', '16': 'Matriz africana' };
+const BOIAM = [   // [foto, esquerda %, topo % da primeira tela, largura px, altura ÷ largura, giro]
+  ['01-CAR-PER.RIT-NOM.MAR_R18_1958_01', 33, 3, 120, 0.8, -4],
+  ['05-CAR-PER.RIT-NOM_F01_2001_01', 49, 8, 96, 1.3, 3],
+  ['14-MOV-POL.EST-CON.ILI_C05_2019_01', 64, 3, 92, 1.3, -3],
+  ['13-CAP-PER.IDE-MAR_R15_1996_01', 78, 12, 132, 0.8, 4],
+  ['03-CAR-PER.MEM-MAR_C10_1968_01', 57, 22, 110, 0.82, -3],
+  ['11-REL-RIT.MEM-LIM_W03_2026_01', 89, 21, 86, 1.25, 3],
+];
+function fotosDoMural(D) {
+  const lista = [];
+  for (const e of D.exp || []) for (const f of e.fotos || []) {
+    if (COBERTA.test(f[0])) lista.push({ id: f[0], n: e.n, ficha: f, src: `${raiz}mural/catanduva/coberta_${f[0]}.jpg`, coberta: true });
+    else if (D.img?.[f[0]]) lista.push({ id: f[0], n: e.n, ficha: f, src: D.img[f[0]] });
+  }
+  return lista;
+}
+function anoDe(id) { const m = id.match(/_(\d{4})_\d+$/); return m && m[1] !== '0000' ? m[1] : 's.d.'; }
+// papel dobrado (referência de 07/12): folha fina com a foto até a borda, vincos de dobra em grade,
+// faces alternando luz e sombra, um brilho de papel liso e quinas um pouco tortas; a etiqueta vai impressa na foto
+function dobrado(f, w, h, giro, seed) {
+  const r = sorteio(seed), cols = 1 + Math.round(r()), lins = 2 + Math.round(r());
+  const fig = el('figure', 'peca recorte dobra', { width: `${w}px`, height: `${h}px`, margin: 0 });
+  fig.style.setProperty('--g', `${giro}deg`);
+  const boia = el('div', 'boia'), folha = el('div', 'folha');
+  const q = () => (r() * 2.2).toFixed(1);                     // quinas tortas, em %
+  folha.style.clipPath = `polygon(${q()}% ${q()}%,${100 - q()}% ${q()}%,${100 - q()}% ${100 - q()}%,${q()}% ${100 - q()}%)`;
+  const img = el('img'); img.alt = f.ficha[1]; img.loading = 'lazy';
+  if (f.coberta) img.onerror = () => fig.remove();            // sem a versão coberta, a foto sai (nunca o original)
+  img.src = f.src;
+  const vx = [], vy = [], escuro = '#00000047', claro = '#ffffff3d';
+  for (let c = 1; c <= cols; c++) { const x = (c / (cols + 1) * 100).toFixed(2); vx.push(`linear-gradient(90deg,#0000 calc(${x}% - 3px),#ffffffb3 calc(${x}% - .6px),#00000073 calc(${x}% + .8px),#0000 calc(${x}% + 4px))`); }
+  for (let l = 1; l <= lins; l++) { const y = (l / (lins + 1) * 100).toFixed(2); vy.push(`linear-gradient(180deg,#0000 calc(${y}% - 3px),#ffffffa6 calc(${y}% - .6px),#0000006b calc(${y}% + .8px),#0000 calc(${y}% + 4px))`); }
+  const faixas = (n, ang) => { const p = []; for (let k = 0; k <= n; k++) { const a = (k / (n + 1) * 100).toFixed(2), b = ((k + 1) / (n + 1) * 100).toFixed(2), c = (k + Math.round(r())) % 2 ? escuro : claro; p.push(`${c} ${a}% ${b}%`); } return `linear-gradient(${ang},${p.join(',')})`; };
+  const vinco = el('i', 'vinco'); vinco.style.backgroundImage = [...vx, ...vy].join(',');
+  const faces = el('i', 'faces'); faces.style.backgroundImage = [faixas(cols, '90deg'), faixas(lins, '180deg')].join(',');
+  const brilho = el('i', 'brilho'); brilho.style.setProperty('--a', `${100 + Math.round(r() * 40)}deg`);
+  const etiq = el('span', 'etiq'); etiq.textContent = `${CHAPEU[f.n] || 'Acervo'} / ${anoDe(f.id)}`;
+  folha.append(img, faces, vinco, brilho, etiq);
+  boia.append(folha);
+  const leg = el('figcaption');
+  leg.append(Object.assign(document.createElement('b'), { textContent: f.ficha[1].split(/[:,(]/)[0] }), f.ficha[3] || '');
+  fig.append(boia, leg);
+  return fig;
+}
+async function montarFotos() {
+  while (muralD === null) { await new Promise(r => setTimeout(r, 60)); }
+  const D = muralD; if (!D) return;
+  const todas = fotosDoMural(D), porId = Object.fromEntries(todas.map(f => [f.id, f]));
+  const fl = document.getElementById('flutuam');
+  BOIAM.forEach(([id, l, t, w, a, g], i) => {
+    const f = porId[id]; if (!f) return;
+    const fig = dobrado(f, w, Math.round(w * a), g, i * 31 + 3);
+    Object.assign(fig.style, { left: `${l}%`, top: `${t}%` });
+    fig.style.setProperty('--fundo', (0.5 + (i % 3) * 0.35).toFixed(2));
+    fig.firstChild.style.setProperty('--t', `${6 + (i % 4) * 1.3}s`); fig.firstChild.style.setProperty('--b', `${-i * 1.7}s`);
+    fig.classList.add('colar'); fig.style.setProperty('--d', `${0.6 + i * 0.12}s`);
+    fl.append(fig);
+  });
+  // o monte: as fotos se repetem até encher a faixa, mais juntas embaixo
+  const monte = document.getElementById('monte'), W = monte.clientWidth, H = monte.clientHeight;
+  const celular = W < 700, n = celular ? 16 : Math.round(W / 46), r = sorteio(1947);
+  for (let i = 0; i < n; i++) {
+    const f = todas[i % todas.length], w = Math.round((celular ? 92 : 122) + r() * (celular ? 30 : 52));
+    const g = (r() * 2 - 1) * 12, alto = r() < 0.45;
+    const fig = alto ? dobrado(f, Math.round(w * 0.8), Math.round(w * 1.04), g.toFixed(1), i * 13 + 1) : dobrado(f, w, Math.round(w * 0.8), g.toFixed(1), i * 13 + 1);
+    const x = (i + 0.5) / n * (W + w * 0.3) - w * 0.65 + (r() - 0.5) * w * 0.9;
+    const y = H * (0.02 + Math.pow(r(), 0.6) * 0.72);
+    Object.assign(fig.style, { left: `${x.toFixed(0)}px`, top: `${y.toFixed(0)}px` }); fig.style.setProperty('--z', String(1 + Math.round(y)));
+    fig.firstChild.style.animation = 'none';
+    fig.classList.add('espera'); fig.style.setProperty('--d', `${(y / H) * 0.5 + r() * 0.5}s`);
+    monte.append(fig);
+  }
+  const cair = () => monte.querySelectorAll('.espera').forEach(p => { p.classList.remove('espera'); p.classList.add('cai'); });
+  if (calmoInicio() || !('IntersectionObserver' in window)) return cair();
+  const ob = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { cair(); ob.disconnect(); } }, { threshold: 0.25 });
+  ob.observe(monte);
+}
+montarFotos();
+// os recortes se mexem pouco com o ponteiro, cada camada numa profundidade
+if (!calmoInicio()) {
+  const palco = document.querySelector('.palco');
+  palco.addEventListener('pointermove', ev => {
+    if (ev.pointerType !== 'mouse') return;
+    const x = (ev.clientX / innerWidth - 0.5) * 10, y = (ev.clientY / innerHeight - 0.5) * 8;
+    for (const p of document.querySelectorAll('.colagem .peca, .flutuam .peca')) { p.style.setProperty('--px', x.toFixed(2)); p.style.setProperty('--py', y.toFixed(2)); }
+  });
+}
+function calmoInicio() { return matchMedia('(prefers-reduced-motion: reduce)').matches; }
 
 // efeito do clique: onda no ponto tocado, cartão em destaque, cortina com o carregador; depois abre o visor
 const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
