@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inven(a)ção e produ(a)ção, segreg(a)ção e (re)existência</title>
+<link rel="icon" href="data:,">
+<style>
+/* Página inicial do WebGIS (pedido da autoria, 2026-12-06): três cartões, um por cidade, que abrem o visor das
+   folhas (mapa.html?cidade=...). No alto, o título da dissertação. Referências da pasta "sitewebgis" da autoria: imagem cheia no fundo, título
+   grande em sem serifa, fileira de cartões com cantos arredondados, vidro claro e contagem 01/03.
+   Desenho pelo Sistema Editorial: papel e papel-tom, K100, Book Antiqua para ler, Montserrat para orientar,
+   rótulo em caixa alta, hachura a 45°; cantos arredondados como no visor (exceção pedida pela autoria). */
+:root{color-scheme:light;
+  --papel:#ffffff;--papel-tom:#fbf5ee;--texto:#000000;--texto-apoio:#525452;
+  --charcoal-brown:#343633;--umber:#6b4226;--terracotta:#a9532f;--ochre:#cf7f2e;--emerald-deep:#3f8360;
+  --taupe:#93867f;--fio-claro:#d4cfcc;
+  --serif:"Book Antiqua","Palatino Linotype",Palatino,"URW Palladio L",serif;
+  --sans:Montserrat,"Segoe UI",-apple-system,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--texto);font:16px/24px var(--serif);background:var(--papel-tom)}
+.rotulo{font:700 10.67px/16px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--texto-apoio);margin:0}
+
+/* palco: a folha F0 de Catanduva no fundo, esmaecida no papel, como a imagem cheia das referências */
+.palco{position:relative;min-height:100%;display:flex;flex-direction:column;padding:24px clamp(16px,4vw,56px) 40px;overflow:hidden}
+.fundo{position:absolute;inset:-4%;background:center/cover no-repeat var(--papel-tom);filter:blur(2px) saturate(.9);opacity:.55;transform:scale(1.04)}
+.fundo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--papel-tom) 22%,#fbf5eebf 55%,#fbf5ee4d)}
+.palco>*:not(.fundo){position:relative}
+
+header{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.marca{display:flex;align-items:center;gap:8px;padding:9px 16px 9px 12px;border-radius:999px;background:#ffffffe0;
+  border:.67px solid #e4e0dc;box-shadow:0 8px 30px #3436331f;backdrop-filter:blur(6px);font:600 13px/18px var(--sans);color:var(--charcoal-brown)}
+.marca i{width:9px;height:9px;border-radius:50%;margin-right:-5px;flex:none}
+.marca i:last-of-type{margin-right:2px}
+.contagem{font:600 13px/18px var(--sans);color:var(--texto-apoio)}
+.contagem b{font-size:28px;line-height:1;color:var(--charcoal-brown);margin-right:4px}
+
+.chamada{flex:1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,64px);align-items:center;margin-top:clamp(24px,5vh,64px)}
+.texto h1{margin:10px 0 14px;font:800 clamp(34px,4.4vw,64px)/1 var(--sans);letter-spacing:-.02em;color:var(--charcoal-brown)}
+.texto h1 span{display:block;color:var(--terracotta)}
+.texto p.sub{margin:0 0 18px;max-width:30em;font:italic 22px/30px var(--serif);color:var(--charcoal-brown)}
+.texto p.lede{margin:0 0 24px;max-width:34em;font-size:18px;line-height:28px;color:var(--texto)}
+.hachura{height:8px;width:120px;border-radius:4px;background-image:repeating-linear-gradient(45deg,var(--ochre) 0 1.5px,transparent 1.5px 7px)}
+
+/* cartões das cidades */
+.cartoes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;list-style:none;margin:0;padding:0}
+.cartao{position:relative;display:flex;flex-direction:column;aspect-ratio:3/4.1;border-radius:18px;overflow:hidden;text-decoration:none;
+  color:var(--papel);background:var(--charcoal-brown);box-shadow:0 18px 50px #3436332e;transition:transform .35s ease,box-shadow .35s ease}
+a.cartao:hover,a.cartao:focus-visible{transform:translateY(-8px);box-shadow:0 26px 60px #34363340}
+a.cartao:focus-visible{outline:3px solid var(--ochre);outline-offset:3px}
+.cartao .img{position:absolute;inset:0;background:67% 50%/auto 112% no-repeat;transition:transform .6s ease}   /* corta a margem branca da folha: o mapa enche o cartão */
+a.cartao:hover .img{transform:scale(1.05)}
+.cartao .img::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#34363322 0%,#34363300 22%,#343633b3 55%,#343633f2)}
+.cartao .topo{position:relative;display:flex;justify-content:space-between;align-items:center;padding:14px}
+.cartao .num{font:700 12px/16px var(--sans);letter-spacing:.1em;padding:5px 11px;border-radius:999px;background:#ffffffd9;color:var(--charcoal-brown)}
+.cartao .estado{font:700 10.67px/16px var(--sans);letter-spacing:.12em;text-transform:uppercase;padding:5px 11px;border-radius:999px}
+.cartao .estado.pronta{background:var(--emerald-deep);color:var(--papel)}
+.cartao .estado.breve{background:#ffffff26;color:var(--papel);border:.67px solid #ffffff66}
+.cartao .pe{position:relative;margin-top:auto;padding:18px}
+.cartao h2{margin:0 0 6px;font:800 clamp(18px,1.75vw,26px)/1.05 var(--sans);text-transform:uppercase;letter-spacing:.01em}
+.cartao p{margin:0;font-size:14px;line-height:20px;color:#ffffffd9}
+.cartao .ir{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:8px 14px;border-radius:999px;background:var(--papel);
+  color:var(--charcoal-brown);font:600 12px/16px var(--sans)}
+.cartao.breve{cursor:default}
+.cartao.breve .img{filter:grayscale(1) contrast(.9);opacity:.55}
+/* cidades sem folhas ainda: papel com a hachura da revista no lugar da imagem */
+.cartao .vazio{position:absolute;inset:0;background-image:repeating-linear-gradient(45deg,#ffffff1f 0 1.5px,transparent 1.5px 9px)}
+.cartao.marilia{background:var(--umber)}
+.cartao.araraquara{background:var(--emerald-deep)}
+
+/* clique no cartão: onda no ponto do clique, o cartão cresce, os outros recuam, e a cortina com o carregador cobre a tela */
+.onda{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:#ffffff80;pointer-events:none;
+  transform:scale(0);animation:onda .7s ease-out forwards;z-index:3}
+@keyframes onda{to{transform:scale(40);opacity:0}}
+.cartoes.indo li{transition:transform .5s ease,opacity .5s ease}
+.cartoes.indo li:not(.escolhido){opacity:.25;transform:translateY(18px) scale(.96)}
+.cartoes.indo li.escolhido .cartao{transform:translateY(-10px) scale(1.04);box-shadow:0 30px 70px #34363352}
+.cortina{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px;background:#fbf5eef2;backdrop-filter:blur(6px);
+  opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s .45s}
+.cortina.on{opacity:1;visibility:visible;transition:opacity .45s ease}
+.cortina .carga{width:min(420px,86vw);text-align:center}
+.cortina h2{margin:8px 0 18px;font:800 clamp(28px,4vw,44px)/1 var(--sans);text-transform:uppercase;color:var(--charcoal-brown)}
+/* carregador: as duas duplas de bolas que giram, o nº 5 de css-loader-pm (part-1), nas cores da revista */
+.carregador{display:block;width:50px;height:50px;margin:8px auto 14px;animation:carregador-giro 2s infinite}
+.carregador::before,.carregador::after{content:"";display:block;width:20px;height:20px;border-radius:50%}
+.carregador::before{background:#a9532f33;box-shadow:30px 0 0 var(--terracotta);margin-bottom:10px;animation:carregador-bola1 2s infinite}
+.carregador::after{background:var(--ochre);box-shadow:30px 0 0 #cf7f2e40;animation:carregador-bola2 2s infinite}
+@keyframes carregador-giro{0%{transform:rotate(0deg) scale(.8)}50%{transform:rotate(360deg) scale(1.2)}100%{transform:rotate(720deg) scale(.8)}}
+@keyframes carregador-bola1{0%{box-shadow:30px 0 0 var(--terracotta)}50%{box-shadow:0 0 0 var(--terracotta);margin-bottom:0;transform:translate(15px,15px)}100%{box-shadow:30px 0 0 var(--terracotta);margin-bottom:10px}}
+@keyframes carregador-bola2{0%{box-shadow:30px 0 0 #cf7f2e66}50%{box-shadow:0 0 0 #cf7f2e66;margin-top:-20px;transform:translate(15px,15px)}100%{box-shadow:30px 0 0 #cf7f2e66;margin-top:0}}
+@media (prefers-reduced-motion:reduce){.carregador,.carregador::before,.carregador::after{animation-duration:6s}}
+.cortina p{margin:12px 0 0;font:600 12px/16px var(--sans);color:var(--texto-apoio);letter-spacing:.04em}
+footer{margin-top:32px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font:500 12px/16px var(--sans);color:var(--texto-apoio)}
+
+@media (max-width:900px){
+  .chamada{grid-template-columns:1fr}
+  .cartoes{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(78vw,300px);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+  .cartao{scroll-snap-align:start}
+}
+@media (prefers-reduced-motion:reduce){.cartao,.cartao .img,.cartoes.indo li,.cortina{transition:none}.onda{display:none}}
+</style>
+</head>
+<body>
+<main class="palco">
+  <div class="fundo" id="fundo" aria-hidden="true"></div>
+  <header>
+    <div class="marca"><i style="background:var(--umber)"></i><i style="background:var(--ochre)"></i><i style="background:var(--emerald-deep)"></i>Mapa-fractal</div>
+    <p class="contagem"><b>03</b>cidades</p>
+  </header>
+
+  <section class="chamada">
+    <div class="texto">
+      <p class="rotulo">Dissertação de mestrado · PPGAU/UFBA</p>
+      <h1>Inven(a)ção e produ(a)ção, <span>segreg(a)ção e (re)existência</span></h1>
+      <p class="sub">Idiossincrasias territoriais deformadas do racismo ambiental no interior paulista</p>
+      <p class="lede">Três cidades lidas pela contracartografia fractal, em folhas que se empilham:
+        lei, voto, tipologia, fogo, terra, água, ar, saúde e (re)existências.</p>
+      <div class="hachura" aria-hidden="true"></div>
+    </div>
+
+    <ul class="cartoes" aria-label="Cidades">
+      <li>
+        <a class="cartao" href="mapa.html?cidade=catanduva">
+          <div class="img" id="img-catanduva" aria-hidden="true"></div>
+          <div class="topo"><span class="num">01</span><span class="estado pronta">Folhas prontas</span></div>
+          <div class="pe">
+            <h2>Catanduva</h2>
+            <p>Onze folhas, da F0 à F6, com as ampliações e o mural das (re)existências.</p>
+            <span class="ir">Abrir as folhas →</span>
+          </div>
+        </a>
+      </li>
+      <li>
+        <div class="cartao breve marilia" aria-disabled="true">
+          <div class="vazio" aria-hidden="true"></div>
+          <div class="topo"><span class="num">02</span><span class="estado breve">Em preparação</span></div>
+          <div class="pe">
+            <h2>Marília</h2>
+            <p>Folhas depois da Qualificação II.</p>
+          </div>
+        </div>
+      </li>
+      <li>
+        <div class="cartao breve araraquara" aria-disabled="true">
+          <div class="vazio" aria-hidden="true"></div>
+          <div class="topo"><span class="num">03</span><span class="estado breve">Em preparação</span></div>
+          <div class="pe">
+            <h2>Araraquara</h2>
+            <p>Folhas depois da Qualificação II.</p>
+          </div>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <footer>
+    <span>Luiz Felipe dos Anjos · PPGAU/UFBA · 2026</span>
+    <span>Folhas exportadas do QGIS; nada é recalculado no site.</span>
+  </footer>
+</main>
+<div class="cortina" id="cortina" role="status" aria-live="polite">
+  <div class="carga">
+    <p class="rotulo">Abrindo as folhas de</p>
+    <h2 id="cortina-cidade">Catanduva</h2>
+    <span class="carregador" aria-hidden="true"></span>
+    <p>F0 frente · F0 verso · F1 a F6</p>
+  </div>
+</div>
+<script>
+// imagem do cartão e do fundo: a F0 frente de Catanduva, servida pelo servir.py (o mesmo endereço do visor)
+const SERVIDOR = 'http://127.0.0.1:8181/';
+// no site publicado (GitHub Pages) e no servir.py, as placas vêm do mesmo endereço, por caminho relativo; só o
+// arquivo aberto direto e a prévia do Dreamweaver (outra porta em localhost) as pedem ao servir.py
+const raiz = location.protocol === 'file:' || (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)
+  && location.origin + '/' !== SERVIDOR) ? SERVIDOR : '';
+const img = `url("${raiz}placas/catanduva/01_F0_frente.webp")`;
+document.getElementById('img-catanduva').style.backgroundImage = img;
+document.getElementById('fundo').style.backgroundImage = img;
+
+// efeito do clique: onda no ponto tocado, cartão em destaque, cortina com o carregador; depois abre o visor
+const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const lista = document.querySelector('.cartoes'), cortina = document.getElementById('cortina');
+for (const a of document.querySelectorAll('a.cartao')) {
+  a.addEventListener('click', ev => {
+    if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button !== 0) return;   // nova aba: segue o normal
+    ev.preventDefault();
+    const r = a.getBoundingClientRect(), onda = document.createElement('span');
+    onda.className = 'onda';
+    onda.style.left = `${(ev.clientX || r.left + r.width / 2) - r.left}px`;
+    onda.style.top = `${(ev.clientY || r.top + r.height / 2) - r.top}px`;
+    a.append(onda);
+    a.closest('li').classList.add('escolhido');
+    lista.classList.add('indo');
+    document.getElementById('cortina-cidade').textContent = a.querySelector('h2').textContent;
+    setTimeout(() => cortina.classList.add('on'), calmo ? 0 : 280);
+    setTimeout(() => { location.href = a.href; }, calmo ? 150 : 1500);
+  });
+}
+// voltar pelo navegador (página guardada na memória): tira a cortina e os efeitos
+addEventListener('pageshow', () => {
+  cortina.classList.remove('on');
+  lista.classList.remove('indo');
+  document.querySelectorAll('.cartoes li.escolhido').forEach(li => li.classList.remove('escolhido'));
+  document.querySelectorAll('.onda').forEach(o => o.remove());
+});
+</script>
+</body>
+</html>

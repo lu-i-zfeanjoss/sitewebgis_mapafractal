@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa-fractal folha a folha</title>
+<link rel="icon" href="data:,">
+<style>
+/* Visor do mapa-fractal em placas (issue #181, protótipo).
+   Disposição a partir do Studio do EveryCityMap (pedido da autoria, 2026-12-06): a cena ocupa a tela, com a
+   pílula da cidade no alto, a doca de controles embaixo e o painel de camadas flutuando à direita.
+   Desenho pelo Sistema Editorial da Dissertação: papel e papel-tom, texto em K100, Book Antiqua para ler e
+   Montserrat para orientar, rótulo em caixa alta, fios de taupe, listra de hachura a 45°, sem gradiente.
+   Exceção pedida pela autoria (2026-12-06): cantos arredondados e sombra leve, como no EveryCityMap (palco,
+   seletor em pílula e cartões das camadas); o canto reto do Sistema Editorial não vale nesta página.
+   Cor da revista marca a página; cor de dado fica só dentro das folhas. */
+:root{color-scheme:light;
+  --papel:#ffffff;--papel-tom:#fbf5ee;--texto:#000000;--texto-apoio:#525452;
+  --charcoal-brown:#343633;--umber:#6b4226;--terracotta:#a9532f;--ochre:#cf7f2e;--emerald-deep:#3f8360;
+  --taupe:#93867f;--fio-claro:#d4cfcc;
+  --serif:"Book Antiqua","Palatino Linotype",Palatino,"URW Palladio L",serif;
+  --sans:Montserrat,"Segoe UI",-apple-system,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--texto);font:16px/24px var(--serif)}
+.rotulo{font:700 10.67px/16px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--texto-apoio);margin:0}
+.hachura{height:8px;flex:none;background-image:repeating-linear-gradient(45deg,var(--ochre) 0 1.5px,transparent 1.5px 7px)}
+
+/* palco: a cena ocupa a tela, e os controles flutuam sobre ela, como no Studio do EveryCityMap */
+body{overflow:hidden;background:var(--papel-tom)}
+#cena{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#cena.arrasta{cursor:grabbing}
+#cena.sobre-amp:not(.arrasta){cursor:pointer}
+.flutua{background:#ffffffe0;border:.67px solid #e4e0dc;box-shadow:0 8px 30px #3436331f;backdrop-filter:blur(6px)}
+#rotulos{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.etq{position:absolute;left:0;top:0;display:flex;align-items:center;padding:0;border:0;background:none;cursor:pointer;
+  pointer-events:auto;will-change:transform;margin-top:-15px;height:30px}
+.etq i{width:34px;height:0;border-top:1.2px solid var(--cor);flex:none}
+.etq .pil{display:flex;gap:9px;align-items:baseline;padding:6px 15px 6px 13px;border-radius:999px;background:#fffffff2;
+  border:.67px solid #e4e0dc;box-shadow:0 4px 14px #3436331f;font:600 13px/18px var(--sans);color:var(--charcoal-brown);white-space:nowrap}
+.etq b{color:var(--cor);font-weight:700;letter-spacing:.04em}
+.etq.escolhida .pil{border-color:var(--cor);box-shadow:0 0 0 1.5px var(--cor),0 4px 14px #3436331f}
+.etq.em-cima{flex-direction:column-reverse;height:auto;margin:0;translate:-50% -100%}
+.etq.em-cima i{width:0;height:16px;border-top:0;border-left:1.2px solid var(--cor)}
+.etq[hidden]{display:none}
+#cidade{position:fixed;left:16px;top:16px;display:flex;align-items:center;gap:8px;padding:9px 16px 9px 12px;border-radius:999px;
+  font:600 14px/18px var(--sans);max-width:calc(100vw - 32px)}
+#cidade i{width:9px;height:9px;border-radius:50%;margin-right:-5px;flex:none}
+#cidade i:last-of-type{margin-right:2px}
+#dica{position:fixed;left:50%;top:16px;transform:translateX(-50%);padding:8px 16px;border-radius:999px;margin:0;
+  font:500 13.33px/16px var(--sans);color:var(--texto-apoio);white-space:nowrap;pointer-events:none}
+#janela-mural{width:min(1280px,calc(100vw - 48px));height:calc(100vh - 48px);max-width:none;max-height:none;padding:0;
+  border:.67px solid #e4e0dc;border-radius:18px;box-shadow:0 18px 60px #34363340;overflow:hidden;background:var(--papel)}
+#janela-mural::backdrop{background:#34363366;backdrop-filter:blur(2px)}
+#janela-mural iframe{width:100%;height:100%;border:0;display:block}
+#fechar-mural{position:absolute;top:12px;left:12px;z-index:1;border:0;border-radius:999px;padding:9px 16px;cursor:pointer;
+  font:600 13.33px/16px var(--sans);color:var(--papel);background:var(--charcoal-brown)}
+#aviso{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;pointer-events:none;
+  background:var(--papel-tom);transition:opacity .6s ease,visibility 0s .6s;z-index:20}
+#aviso.pronto{opacity:0;visibility:hidden}
+#aviso .carga{width:min(360px,80vw);padding:22px 24px;border-radius:18px;background:#ffffffe0;border:.67px solid #e4e0dc;box-shadow:0 8px 30px #3436331f}
+#aviso-txt{margin:6px 0 14px;font:600 15px/20px var(--sans);color:var(--charcoal-brown)}
+/* carregador: as duas duplas de bolas que giram, o nº 5 de css-loader-pm (part-1), nas cores da revista */
+.carregador{display:block;width:50px;height:50px;margin:8px auto 14px;animation:carregador-giro 2s infinite}
+.carregador::before,.carregador::after{content:"";display:block;width:20px;height:20px;border-radius:50%}
+.carregador::before{background:#a9532f33;box-shadow:30px 0 0 var(--terracotta);margin-bottom:10px;animation:carregador-bola1 2s infinite}
+.carregador::after{background:var(--ochre);box-shadow:30px 0 0 #cf7f2e40;animation:carregador-bola2 2s infinite}
+@keyframes carregador-giro{0%{transform:rotate(0deg) scale(.8)}50%{transform:rotate(360deg) scale(1.2)}100%{transform:rotate(720deg) scale(.8)}}
+@keyframes carregador-bola1{0%{box-shadow:30px 0 0 var(--terracotta)}50%{box-shadow:0 0 0 var(--terracotta);margin-bottom:0;transform:translate(15px,15px)}100%{box-shadow:30px 0 0 var(--terracotta);margin-bottom:10px}}
+@keyframes carregador-bola2{0%{box-shadow:30px 0 0 #cf7f2e66}50%{box-shadow:0 0 0 #cf7f2e66;margin-top:-20px;transform:translate(15px,15px)}100%{box-shadow:30px 0 0 #cf7f2e66;margin-top:0}}
+@media (prefers-reduced-motion:reduce){.carregador,.carregador::before,.carregador::after{animation-duration:6s}}
+#aviso-pct{margin:10px 0 0;font:600 12px/16px var(--sans);color:var(--texto-apoio);font-variant-numeric:tabular-nums}
+#aviso.erro .carregador,#aviso.erro #aviso-pct{display:none}
+@media (prefers-reduced-motion:reduce){#aviso{transition:none}}
+#doca{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:7px;border-radius:14px;
+  max-width:calc(100vw - 16px);overflow-x:auto}
+#doca.min>:not(#bt-doca){display:none}
+.grupo{display:flex;gap:2px;padding:2px;background:#3436330f;border-radius:10px;flex:none}
+#doca button{font:600 12.5px/16px var(--sans);min-height:34px;min-width:34px;padding:0 11px;border:0;border-radius:8px;
+  background:transparent;color:var(--texto);cursor:pointer;white-space:nowrap;flex:none}
+#doca>button{background:#3436330f;border:.67px solid #e4e0dc}
+#doca button:hover{background:#3436331c}
+#doca button[aria-pressed=true]{background:var(--papel);box-shadow:0 1px 4px #34363333}
+#doca>button[aria-pressed=true]{background:var(--charcoal-brown);color:var(--papel)}
+#doca #baixar{background:var(--charcoal-brown);color:var(--papel);box-shadow:0 2px 10px #34363329}
+#doca #bt-doca{background:transparent;border:0;font-size:16px}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--terracotta);outline-offset:2px}
+
+/* camadas */
+aside{position:fixed;right:16px;top:16px;bottom:76px;width:min(380px,calc(100vw - 32px));border-radius:18px;overflow-y:auto;
+  padding:18px;display:flex;flex-direction:column;gap:14px}
+aside[hidden]{display:none}
+h1{font:700 26px/1.1 var(--sans);margin:2px 0 0;text-wrap:balance}
+aside>p{margin:0}
+#folhas{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+#folhas li{border:.67px solid var(--fio-claro);border-radius:14px;padding:8px 10px;background:var(--papel)}
+#folhas li.acesa{border-color:var(--taupe)}
+#folhas li.escolhida{border-color:var(--terracotta);background:var(--papel-tom)}
+.linha{display:flex;align-items:center;gap:10px}
+.linha input{width:18px;height:18px;accent-color:var(--charcoal-brown);flex:none;margin:0}
+.linha button{all:unset;box-sizing:border-box;cursor:pointer;flex:1;display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 8px;
+  border-radius:10px}
+.linha button:hover{background:var(--papel-tom)}
+.disco{width:10px;height:10px;border-radius:50%;background:var(--umber);flex:none}
+li.escolhida .disco{background:var(--terracotta)}
+.num{font:600 13.33px/16px var(--sans);white-space:nowrap}
+.tit{display:block;height:22px;width:auto;max-width:100%;object-fit:contain;object-position:left;background:var(--papel);border-radius:4px;mix-blend-mode:multiply}
+.tit-texto{font:600 14px/20px var(--sans);color:var(--charcoal-brown)}
+.tit-texto b{font-weight:700;color:var(--cor);letter-spacing:.04em;margin-right:4px}
+.legenda{display:none;margin:8px 0 2px;border:.67px solid var(--fio-claro);border-radius:10px;background:var(--papel);padding:10px}
+li.escolhida .legenda{display:block}
+.legenda img{display:block;width:100%;height:auto}
+#cidade{text-decoration:none;color:inherit}
+#cidade .volta{font:600 14px/1 var(--sans);color:var(--taupe);margin-right:2px}
+#cidade:hover .volta{color:var(--terracotta)}
+.opac{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;margin:2px 0 10px;padding:8px 12px;border-radius:12px;
+  background:var(--papel-tom);font:600 12px/16px var(--sans);color:var(--charcoal-brown)}
+.opac input{accent-color:var(--terracotta);width:100%}
+.opac.parada{color:var(--texto-apoio)}
+.opac input:disabled{opacity:.45;cursor:not-allowed}
+.etq.acesa .pil{border-color:var(--cor);box-shadow:0 0 0 1.5px var(--cor),0 4px 14px #3436331f}
+.opac output{font-variant-numeric:tabular-nums;color:var(--texto-apoio);min-width:3.2em;text-align:right}
+.leg-obj{position:relative;width:100%;container-type:inline-size}
+.leg-obj svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.leg-obj .lt{position:absolute;display:flex;flex-direction:column;line-height:1.2;overflow-wrap:anywhere}
+.leg-obj .lt b{font-weight:700}
+.ampliar-leg{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;margin-top:8px;padding:6px 12px;border-radius:999px;
+  text-align:center;font:600 12px/16px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--charcoal-brown);background:var(--papel-tom)}
+.ampliar-leg:hover{background:var(--fio-claro)}
+#janela-legenda{width:min(760px,calc(100vw - 48px));max-height:calc(100vh - 48px);padding:56px 40px 32px;border:.67px solid #e4e0dc;
+  border-radius:18px;box-shadow:0 18px 60px #34363340;background:var(--papel);overflow:auto}
+#janela-legenda::backdrop{background:#34363366;backdrop-filter:blur(2px)}
+#fechar-legenda{position:absolute;top:12px;left:12px;border:0;border-radius:999px;padding:9px 16px;cursor:pointer;
+  font:600 12px/16px var(--sans);background:var(--charcoal-brown);color:#fff}
+#ampliacoes{display:flex;flex-direction:column;gap:10px}
+#ampliacoes[hidden],#amp-ficha[hidden]{display:none}
+.nota{margin:0;font-size:14px;line-height:20px;color:var(--texto-apoio)}
+#amp-chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:600 13.33px/16px var(--sans);display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 14px 4px 5px;cursor:pointer;
+  border:.67px solid var(--fio-claro);border-radius:999px;background:var(--papel);color:var(--texto);text-align:left}
+.chip:hover{background:var(--papel-tom)}
+.chip[aria-pressed=true]{border-color:var(--c);background:var(--papel-tom);box-shadow:0 0 0 1.33px var(--c)}
+.chip-num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--c);color:var(--papel);display:grid;place-items:center;font-weight:700}
+#amp-ficha{border:.67px solid var(--fio-claro);border-left:6px solid var(--c);border-radius:14px;padding:12px 14px;background:var(--papel)}
+#amp-ficha>*{animation:ficha-surge .4s ease both}
+#amp-ficha>*:nth-child(2){animation-delay:.05s}#amp-ficha>*:nth-child(n+3){animation-delay:.1s}
+@keyframes ficha-surge{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){#amp-ficha>*{animation:none}}
+#amp-ficha .cod{font:600 11px/16px var(--sans);letter-spacing:.04em;color:var(--texto-apoio);margin:0}
+#amp-ficha h2{font:700 20px/24px var(--sans);margin:2px 0 8px}
+#amp-ficha dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;margin:0 0 10px;font-size:15px;line-height:22px}
+#amp-ficha dt{font:600 12px/22px var(--sans);color:var(--texto-apoio)}
+#amp-ficha dd{margin:0}
+.fios{margin:4px 0 10px;padding-left:18px;font-size:15px;line-height:22px}
+.fios button{font:inherit;background:none;border:0;padding:0;color:var(--terracotta);text-decoration:underline;cursor:pointer;text-align:left}
+.ao-mural{display:inline-block;font:600 13.33px/16px var(--sans);color:var(--papel);background:var(--charcoal-brown);border-radius:999px;padding:11px 16px;text-decoration:none}
+.fonte{font:13.33px/16px var(--sans);color:var(--texto-apoio);margin:0}
+.fonte b{font-weight:600}
+/* faixa das fotos da ampliação escolhida: sobe do pé da tela, foto a foto */
+#faixa-fotos{position:fixed;left:16px;right:calc(min(380px,calc(100vw - 32px)) + 32px);bottom:76px;z-index:6;
+  display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:18px;background:#fffffff0;
+  border:.67px solid #e4e0dc;box-shadow:0 8px 28px #3436331f;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .35s ease}
+body.sem-painel #faixa-fotos{right:16px}
+#faixa-fotos.fechada{transform:translateY(calc(100% + 90px));opacity:0;pointer-events:none}
+#faixa-fotos .cab{flex:none;max-width:170px;font:600 11px/15px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--texto-apoio)}
+#faixa-fotos .cab b{display:block;font:700 14px/18px var(--sans);letter-spacing:0;text-transform:none;color:var(--charcoal-brown);margin-top:3px}
+#faixa-fotos ol{list-style:none;margin:0;padding:2px;display:flex;gap:10px;overflow-x:auto;flex:1;scroll-snap-type:x mandatory}
+#faixa-fotos li{flex:none;scroll-snap-align:start}
+#faixa-fotos li button{display:block;padding:0;border:0;background:none;cursor:pointer;border-radius:12px;overflow:hidden;
+  width:118px;height:84px;box-shadow:0 2px 8px #3436332e;transition:transform .2s ease,box-shadow .2s ease;
+  animation:foto-surge .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 70ms)}
+#faixa-fotos li button:hover,#faixa-fotos li button:focus-visible{transform:translateY(-4px) scale(1.04);box-shadow:0 8px 18px #34363340;outline:2px solid var(--terracotta);outline-offset:1px}
+#faixa-fotos li img{width:100%;height:100%;object-fit:cover;display:block;filter:grayscale(.15)}
+#faixa-fotos .vazia{font:italic 14px/20px var(--serif,'Book Antiqua',serif);color:var(--texto-apoio);margin:0}
+#faixa-fotos .ao-mural-faixa,#faixa-fotos .x{flex:none;border:0;border-radius:999px;cursor:pointer;font:600 12px/16px var(--sans)}
+#faixa-fotos .ao-mural-faixa{padding:9px 14px;background:var(--charcoal-brown);color:var(--papel)}
+#faixa-fotos .x{width:30px;height:30px;background:#3436330f;color:var(--charcoal-brown)}
+@keyframes foto-surge{from{opacity:0;transform:translateY(24px) scale(.94)}}
+/* ficha da foto */
+#janela-foto{width:min(980px,calc(100vw - 48px));max-height:calc(100vh - 48px);padding:0;border:.67px solid #e4e0dc;border-radius:18px;
+  box-shadow:0 18px 60px #34363340;overflow:hidden;background:var(--papel)}
+#janela-foto[open]{display:grid;grid-template-columns:minmax(0,3fr) minmax(240px,2fr);animation:janela-surge .35s cubic-bezier(.2,.8,.2,1)}
+#janela-foto::backdrop{background:#34363366;backdrop-filter:blur(2px)}
+#janela-foto figure{margin:0;background:#2e2b28;display:flex;align-items:center;justify-content:center;min-height:320px}
+#janela-foto figure img{max-width:100%;max-height:calc(100vh - 48px);display:block}
+#janela-foto .info{padding:22px 22px 20px;display:flex;flex-direction:column;gap:10px;overflow-y:auto}
+#janela-foto .info .cod{font:600 11px/16px var(--sans);letter-spacing:.04em;color:var(--texto-apoio);margin:0}
+#janela-foto .info h2{font:700 19px/24px var(--sans);margin:0;color:var(--charcoal-brown)}
+#janela-foto .info p{margin:0;font:15px/22px var(--serif,'Book Antiqua',serif)}
+#janela-foto dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:4px 0 0;font:14px/20px var(--serif,'Book Antiqua',serif)}
+#janela-foto dt{font:600 11px/20px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--texto-apoio)}
+#janela-foto dd{margin:0}
+#janela-foto .acoes{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap}
+#janela-foto .acoes button{border:0;border-radius:999px;padding:9px 14px;cursor:pointer;font:600 12.5px/16px var(--sans)}
+#janela-foto .acoes .ao-mural-foto{background:var(--charcoal-brown);color:var(--papel)}
+#janela-foto .acoes .nav{background:#3436330f;color:var(--charcoal-brown)}
+@keyframes janela-surge{from{opacity:0;transform:translateY(16px) scale(.98)}}
+@media (prefers-reduced-motion:reduce){#faixa-fotos,#faixa-fotos li button,#janela-foto[open]{animation:none;transition:none}}
+
+@media(max-width:820px){
+  #faixa-fotos{left:8px;right:8px;bottom:calc(44vh + 74px);padding:8px}
+  #faixa-fotos .cab{display:none}
+  #janela-foto[open]{grid-template-columns:1fr}
+  #dica{display:none}
+  aside{left:8px;right:8px;top:auto;bottom:66px;width:auto;height:44vh}
+  #doca{left:8px;right:8px;transform:none;justify-content:flex-start}
+}
+</style>
+</head>
+<body>
+<canvas id="cena" aria-label="Pilha de folhas do mapa-fractal em três dimensões"></canvas>
+<div id="rotulos"></div>
+<a id="cidade" class="flutua" href="./" title="Voltar às cidades"><span class="volta" aria-hidden="true">←</span><i style="background:var(--umber)"></i><i style="background:var(--ochre)"></i><i style="background:var(--emerald-deep)"></i><span id="cidade-txt">Mapa-fractal</span></a>
+<p id="dica" class="flutua">Arraste para inclinar e girar · role para aproximar · clique numa ampliação · experimente <b>Aberto</b></p>
+<div id="aviso" role="status"><div class="carga"><p class="rotulo">Mapa-fractal</p><p id="aviso-txt">Carregando as folhas…</p><span class="carregador" aria-hidden="true"></span><p id="aviso-pct">0%</p></div></div>
+
+<aside id="painel" class="flutua">
+  <div class="hachura" aria-hidden="true"></div>
+  <p class="rotulo">Mapa-fractal folha a folha: clique numa folha para ler a legenda</p>
+  <h1 id="titulo">Cada folha, uma camada</h1>
+  <p class="rotulo">Camadas</p>
+  <label class="opac" for="opacidade"><span id="opacidade-nome">Opacidade: escolha uma folha</span>
+    <input type="range" id="opacidade" min="10" max="100" step="5" value="100" disabled><output id="opacidade-valor" for="opacidade">100%</output></label>
+  <ul id="folhas" aria-label="Folhas na pilha"></ul>
+  <section id="ampliacoes" hidden>
+    <p class="rotulo">Ampliações: pontos de emaranhamento</p>
+    <p class="nota">Cada ampliação é um lugar-experiência-performance de (re)existência, repetido em todas as folhas. Escolha uma para ir até ela na pilha e seguir os fios do mural.</p>
+    <div id="amp-chips" role="group" aria-label="Ampliações"></div>
+    <div id="amp-ficha" hidden></div>
+  </section>
+  <p class="fonte" id="fonte"></p>
+</aside>
+
+<nav id="doca" class="flutua" aria-label="Controles da pilha">
+  <span class="grupo" role="group" aria-label="Modo de ver">
+    <button type="button" data-modo="plano" aria-pressed="false">Vista plana</button>
+    <button type="button" data-modo="pilha" aria-pressed="true">Pilha</button>
+    <button type="button" data-modo="cascata" aria-pressed="false">Cascata</button>
+    <button type="button" data-modo="aberto" aria-pressed="false">Aberto <span id="n-aberto"></span></button>
+  </span>
+  <button type="button" id="giro" aria-pressed="false">Giro</button>
+  <button type="button" id="menos" aria-label="Afastar">−</button>
+  <button type="button" id="mais" aria-label="Aproximar">+</button>
+  <button type="button" id="repor" aria-label="Repor a vista e o ângulo">⟲</button>
+  <span class="grupo" role="group" aria-label="Forma da folha">
+    <button type="button" data-forma="placa" aria-pressed="true">Folha</button>
+    <button type="button" data-forma="organica" aria-pressed="false">Orgânica</button>
+    <button type="button" data-forma="circulo" aria-pressed="false">Círculo</button>
+  </span>
+  <button type="button" id="bt-camadas" aria-pressed="true">Camadas · <span id="n-camadas"></span></button>
+  <button type="button" id="baixar">Baixar PNG</button>
+  <button type="button" id="bt-doca" aria-expanded="true" aria-label="Recolher a barra">–</button>
+</nav>
+<script type="module" src="visor.js"></script>
+<dialog id="janela-mural" aria-label="Mural das (re)existências">
+  <button type="button" id="fechar-mural">Fechar ✕</button>
+  <iframe id="quadro-mural" title="Mural das (re)existências de Catanduva"></iframe>
+</dialog>
+<section id="faixa-fotos" class="fechada" aria-label="Fotos da ampliação escolhida" aria-hidden="true">
+  <p class="cab">Fotos do acervo<b id="faixa-titulo"></b></p>
+  <ol id="faixa-lista"></ol>
+  <button type="button" class="ao-mural-faixa" id="faixa-mural">Ver no mural</button>
+  <button type="button" class="x" id="faixa-fechar" aria-label="Fechar a faixa de fotos">✕</button>
+</section>
+<dialog id="janela-foto" aria-label="Foto do acervo">
+  <figure><img id="foto-grande" alt=""></figure>
+  <div class="info" id="foto-info"></div>
+</dialog>
+<dialog id="janela-legenda" aria-label="Legenda ampliada">
+  <button type="button" id="fechar-legenda">Fechar ✕</button>
+  <div id="legenda-grande"></div>
+</dialog>
+</body>
+</html>
