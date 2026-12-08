@@ -41,7 +41,7 @@ h2{font-size:clamp(24px,3vw,32px);margin-bottom:10px}
 .muralwrap{overflow-x:auto;overflow-y:hidden;background:var(--bg);border-top:1px solid var(--fio);border-bottom:1px solid var(--fio)}
 .mural{position:relative;width:1600px;height:1100px;transform-origin:0 0;overflow:hidden}
 svg.base,svg.fios{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-svg.base{z-index:0}svg.fios{z-index:4}
+svg.base{z-index:0}svg.fios{z-index:1}svg.fios.txt{z-index:4}
 .base .urb{fill:var(--urbano)}
 .base .rod{fill:none;stroke:var(--via);stroke-width:1.4}
 .base .lim{fill:none;stroke:var(--apoio);stroke-width:1;stroke-dasharray:6 5;opacity:.6}
@@ -74,11 +74,16 @@ svg.base{z-index:0}svg.fios{z-index:4}
 .nucleo i{display:block;width:60px;height:60px;background:color-mix(in srgb,var(--terracotta) 70%,transparent);margin-bottom:10px}
 .bilhete{position:absolute;background:color-mix(in srgb,var(--bg) 85%,transparent);padding:10px 12px;font:italic 15px/1.35 var(--serif);z-index:3;max-width:250px;border-left:3px solid var(--ochre)}
 .bilhete cite{display:block;font:700 11px/1.3 var(--sans);font-style:normal;color:var(--apoio);margin-top:5px;text-transform:uppercase;letter-spacing:.04em}
-svg.fios path{fill:none;stroke:var(--ochre);stroke-width:1.8;stroke-linecap:round;stroke-dasharray:6 4}
-svg.fios path.forte{stroke:var(--terracotta);stroke-width:2.8;stroke-dasharray:none}
-svg.fios path.fraco{opacity:.3}
+/* fio de lã de verdade (ref. de Luiz, 08/12): solto, com laçadas, torção e nó, sombra chapada curta */
+:root{--la:light-dark(#7d1d1b,#c24a3f);--la-claro:light-dark(#b4473c,#e58475);--la-sombra:light-dark(rgba(52,54,51,.26),rgba(0,0,0,.5))}
+svg.fios .la path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+svg.fios .la{filter:url(#la-fibra)}
+svg.fios .la .sombra{stroke:var(--la-sombra);stroke-width:3.2;transform:translate(1.6px,2.2px)}
+svg.fios .la .corpo{stroke:var(--la);stroke-width:2.6}
+svg.fios .la .torcao{stroke:var(--la-claro);stroke-width:1.1;stroke-dasharray:1.3 2.7;opacity:.85}
+svg.fios .la.forte .corpo{stroke-width:3.4}svg.fios .la.forte .sombra{stroke-width:4}
+svg.fios .la.fraco{opacity:.22}
 svg.fios text{font:700 13px var(--sans);fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:5px}
-svg.fios circle{fill:var(--bg);stroke:var(--ochre);stroke-width:2.5}
 svg.fios .no{font:700 15px var(--sans);text-transform:uppercase}
 .dica{font:14px/1.4 var(--sans);color:var(--apoio);margin:8px 0 0}
 aside{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--papel);border-left:3px solid var(--c,var(--terracotta));z-index:50;overflow-y:auto;padding:22px max(20px,env(safe-area-inset-right,0px)) 40px 22px;transform:translateX(105%);transition:transform .3s}
@@ -225,6 +230,8 @@ mural.insertAdjacentHTML('beforeend',D.exp.map(e=>{
  return '<button class="card '+p[3]+'" id="c'+e.n+'" data-n="'+e.n+'" style="left:'+p[0]+'px;top:'+p[1]+'px;width:'+p[2]+'px;--c:'+cor(e)+'">'+im+'<span class="txt"><span class="cod">'+esc(e.code)+'</span><b>'+esc(e.t)+'</b><small>'+esc(e.lug[0][0])+', '+esc(e.anos)+'</small></span></button>';
 }).join(''));
 const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','fios');mural.appendChild(svg);
+// os fios passam por trás das fotos (nunca sobre rosto); rótulos e nomes ficam por cima
+const svgT=document.createElementNS('http://www.w3.org/2000/svg','svg');svgT.setAttribute('class','fios txt');mural.appendChild(svgT);
 
 // linhas de chamada até as células
 function chamadas(){let h='';
@@ -237,8 +244,21 @@ function chamadas(){let h='';
    h+='<path class="chamada" d="M'+sx+' '+sy+' L'+(dir?((sx+ex)/2):sx)+' '+sy+' L'+(dir?((sx+ex)/2):sx)+' '+ey+' L'+ex+' '+ey+'"/><circle cx="'+sx+'" cy="'+sy+'" r="3" fill="var(--ink)"/>';});});
  $('#cham').innerHTML=h;}
 
-const pino=n=>{const c=$('#c'+n);return [c.offsetLeft+c.offsetWidth/2,c.offsetTop+4];};
+const pino=n=>{const c=$('#c'+n);return [c.offsetLeft+c.offsetWidth/2,c.offsetTop-7];};
 const centro=n=>{const c=$('#c'+n);return [c.offsetLeft+c.offsetWidth/2,c.offsetTop+c.offsetHeight/2];};
+// fio de lã: caída suave, tremor da fibra e, nos fios longos, uma laçada; mesmo desenho a cada vez (semente do par)
+const semente=s=>{let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);}return()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return ((h>>>0)%10000)/10000;};};
+const liso=P=>{let d='M'+P[0][0].toFixed(1)+' '+P[0][1].toFixed(1);for(let i=1;i<P.length-1;i++){const m=[(P[i][0]+P[i+1][0])/2,(P[i][1]+P[i+1][1])/2];d+=' Q'+P[i][0].toFixed(1)+' '+P[i][1].toFixed(1)+' '+m[0].toFixed(1)+' '+m[1].toFixed(1);}const z=P[P.length-1];return d+' L'+z[0].toFixed(1)+' '+z[1].toFixed(1);};
+function laPts(a,b,key,laco){const r=semente(key);const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1;const nx=-dy/d,ny=dx/d;
+ const caida=Math.min(110,d*.18),n=Math.max(6,Math.round(d/34)),P=[];const tl=laco&&d>260?.35+r()*.3:-1;
+ for(let i=0;i<=n;i++){const t=i/n;let x=a[0]+dx*t,y=a[1]+dy*t+caida*4*t*(1-t);const w=(i===0||i===n)?0:(r()-.5)*9;x+=nx*w;y+=ny*w;P.push([x,y]);
+  if(tl>0&&t<tl&&(i+1)/n>=tl){const R=9+r()*7,cx=x+nx*R*(r()<.5?1:-1),cy=y+ny*R+R*.4;for(let k=1;k<=7;k++){const g=Math.atan2(y-cy,x-cx)+k*Math.PI*2/7;P.push([cx+Math.cos(g)*R,cy+Math.sin(g)*R]);}}}
+ return P;}
+function no(p,key){const r=semente(key+'no');const P=[];const R=5+r()*2;for(let k=0;k<=9;k++){const g=k*Math.PI*2/8+r()*.4;P.push([p[0]+Math.cos(g)*R*(1-k/14),p[1]+Math.sin(g)*R*(1-k/14)]);}return P;}
+const la=(d,cls)=>'<g class="la '+(cls||'')+'"><path class="sombra" d="'+d+'"/><path class="corpo" d="'+d+'"/><path class="torcao" d="'+d+'"/></g>';
+const fioLa=(a,b,key,cls)=>la(liso(laPts(a,b,key,true)),cls);
+const noLa=(p,key,cls)=>la(liso(no(p,key)),cls);
+const DEFS_LA='<defs><filter id="la-fibra" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G"/></filter></defs>';
 const curva=(a,b)=>{const d=Math.hypot(b[0]-a[0],b[1]-a[1]);const s=Math.min(90,d*.16);return 'M'+a[0]+' '+a[1]+' Q'+((a[0]+b[0])/2)+' '+((a[1]+b[1])/2+s)+' '+b[0]+' '+b[1];};
 const meio=(a,b)=>{const d=Math.hypot(b[0]-a[0],b[1]-a[1]);return [(a[0]+b[0])/2,(a[1]+b[1])/2+Math.min(90,d*.16)/2];};
 
@@ -256,22 +276,23 @@ function chips(){
  $('#nota').textContent=x.nota||((lente==='sist'?'Sistema ':'Descritor ')+x.nome+' (Stanley Niaah): '+x.m.length+' experiências o carregam no código.');
 }
 function fios(){
- let h='';const cards=[...mural.querySelectorAll('.card')];
+ let h='',t='';const cards=[...mural.querySelectorAll('.card')];
  if(lente==='gente'){
   cards.forEach(c=>c.classList.toggle('dim',!!sel&&!D.fios.some(f=>(f[0]===sel||f[1]===sel)&&(f[0]===c.dataset.n||f[1]===c.dataset.n))&&c.dataset.n!==sel));
   D.fios.forEach(f=>{const on=sel&&(f[0]===sel||f[1]===sel);const a=pino(f[0]),b=pino(f[1]);
-   h+='<path class="'+(on?'forte':(sel?'fraco':''))+'" d="'+curva(a,b)+'"/>';
-   if(on){const m=meio(a,b);h+='<text x="'+m[0]+'" y="'+(m[1]+4)+'" text-anchor="middle">'+esc(f[2].length>58?f[2].slice(0,56)+'…':f[2])+'</text>';}});
-  D.fios.flatMap(f=>[f[0],f[1]]).filter((v,i,a)=>a.indexOf(v)===i).forEach(n=>{const p=pino(n);h+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="5"/>';});
+   h+=fioLa(a,b,f[0]+'-'+f[1],on?'forte':(sel?'fraco':''));
+   if(on){const m=meio(a,b);t+='<text x="'+m[0]+'" y="'+(m[1]+4)+'" text-anchor="middle">'+esc(f[2].length>58?f[2].slice(0,56)+'…':f[2])+'</text>';}});
+  D.fios.flatMap(f=>[f[0],f[1]]).filter((v,i,a)=>a.indexOf(v)===i).forEach(n=>{h+=noLa(pino(n),'p'+n,sel&&n!==sel&&!D.fios.some(f=>(f[0]===sel||f[1]===sel)&&(f[0]===n||f[1]===n))?'fraco':'');});
  } else {
   const g=grupos()[chip];
   cards.forEach(c=>c.classList.toggle('dim',!g.m.includes(c.dataset.n)));
   const ps=g.m.map(centro);const k=[ps.reduce((s,p)=>s+p[0],0)/ps.length,ps.reduce((s,p)=>s+p[1],0)/ps.length];
-  g.m.forEach(n=>{h+='<path class="forte" d="'+curva(k,pino(n))+'"/>';});
-  g.m.forEach(n=>{const p=pino(n);h+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="5"/>';});
-  h+='<circle cx="'+k[0]+'" cy="'+k[1]+'" r="11" style="stroke:var(--terracotta);stroke-width:4"/><text class="no" x="'+k[0]+'" y="'+(k[1]-20)+'" text-anchor="middle">'+esc(g.nome)+'</text>';
+  g.m.forEach(n=>{h+=fioLa(k,pino(n),g.nome+n,'forte');});
+  g.m.forEach(n=>{h+=noLa(pino(n),'p'+n);});
+  [0,1,2].forEach(i=>{h+=noLa([k[0]+(i-1)*3,k[1]+(i%2)*3],g.nome+i,'forte');});
+  t+='<text class="no" x="'+k[0]+'" y="'+(k[1]-22)+'" text-anchor="middle">'+esc(g.nome)+'</text>';
  }
- svg.innerHTML=h;
+ svg.innerHTML=DEFS_LA+h;svgT.innerHTML=t;
  cards.forEach(c=>c.classList.toggle('sel',c.dataset.n===sel));
 }
 function ficha(n){
