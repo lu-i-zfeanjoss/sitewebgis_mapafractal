@@ -1,7 +1,7 @@
 {
  "cidade": "catanduva",
  "formato": "A3",
- "dpi": 150,
+ "dpi": 200,
  "fonte": "06_MAPAS/mapa_fractal/catanduva/pdf/A3",
  "placas": [
   {
@@ -10,24 +10,24 @@
    "titulo": "F0 frente",
    "opaca": true,
    "arquivo": "01_F0_frente.webp",
-   "largura": 1904,
-   "altura": 1696,
-   "largura_mm": 667.0,
+   "largura": 2539,
+   "altura": 2261,
+   "largura_mm": 666.9,
    "altura_mm": 594.0,
    "ampliacoes": false,
    "titulo_img": {
     "arquivo": "01_F0_frente_titulo.webp",
-    "largura": 735,
-    "altura": 150,
-    "largura_mm": 128.8,
+    "largura": 981,
+    "altura": 200,
+    "largura_mm": 128.9,
     "altura_mm": 26.3
    },
    "legenda_img": {
     "arquivo": "01_F0_frente_legenda.webp",
-    "largura": 926,
-    "altura": 3390,
-    "largura_mm": 162.3,
-    "altura_mm": 594.0
+    "largura": 1234,
+    "altura": 4521,
+    "largura_mm": 162.2,
+    "altura_mm": 594.2
    },
    "legenda": {
     "titulo": [
@@ -2371,8 +2371,8 @@
    "titulo": "F0 verso",
    "opaca": true,
    "arquivo": "02_F0_verso.webp",
-   "largura": 2400,
-   "altura": 1696,
+   "largura": 3201,
+   "altura": 2261,
    "largura_mm": 841.0,
    "altura_mm": 594.0,
    "ampliacoes": false
@@ -2383,24 +2383,24 @@
    "titulo": "F1 lei",
    "opaca": false,
    "arquivo": "03_F1_lei.webp",
-   "largura": 1904,
-   "altura": 1696,
-   "largura_mm": 667.0,
+   "largura": 2539,
+   "altura": 2261,
+   "largura_mm": 666.9,
    "altura_mm": 594.0,
    "ampliacoes": true,
    "titulo_img": {
     "arquivo": "03_F1_lei_titulo.webp",
-    "largura": 862,
-    "altura": 123,
-    "largura_mm": 151.1,
-    "altura_mm": 21.6
+    "largura": 1152,
+    "altura": 163,
+    "largura_mm": 151.4,
+    "altura_mm": 21.4
    },
    "legenda_img": {
     "arquivo": "03_F1_lei_legenda.webp",
-    "largura": 921,
-    "altura": 2981,
-    "largura_mm": 161.4,
-    "altura_mm": 522.4
+    "largura": 1229,
+    "altura": 4034,
+    "largura_mm": 161.5,
+    "altura_mm": 530.2
    },
    "legenda": {
     "titulo": [
@@ -2409,7 +2409,7 @@
       "fonte": "Montserrat",
       "peso": 700,
       "italico": false,
-      "pt": 59.28,
+      "pt": 59.43,
       "cor": "#6c6258",
       "espaco": 0.0,
       "caixa": 0,
@@ -2436,7 +2436,7 @@
      }
     ],
     "largura_mm": 158.0,
-    "altura_mm": 492.62,
+    "altura_mm": 493.37,
     "objetos": [
      {
       "x": 0.0,
@@ -2475,7 +2475,7 @@
       "fonte": "Montserrat",
       "peso": 700,
       "italico": false,
-      "pt": 15.440000000000001,
+      "pt": 15.44,
       "cor": "#6c6258",
       "espaco": 1.1875,
       "caixa": 0,
@@ -2513,7 +2513,7 @@
       "fonte": "Montserrat",
       "peso": 700,
       "italico": false,
-      "pt": 15.440000000000001,
+      "pt": 15.44,
       "cor": "#6c6258",
       "espaco": 1.1875,
       "caixa": 0,
@@ -3054,51 +3054,7 @@
      },
      {
       "x": 0.0,
-      "y": 295.51,
-      "w": 34.0,
-      "h": 7.0,
-      "tipo": "forma",
-      "forma": "retangulo",
-      "camadas": [
-       {
-        "classe": "LinePatternFill",
-        "angulo": 0.0,
-        "distancia": 1.3,
-        "cor": "#6a1b9a",
-        "largura": 0.35
-       },
-       {
-        "classe": "SimpleLine",
-        "cor": "#6a1b9a",
-        "largura": 0.5,
-        "traco": "solid",
-        "tracejado": null,
-        "ponta": "flat"
-       }
-      ]
-     },
-     {
-      "x": 39.0,
-      "y": 292.56,
-      "w": 119.0,
-      "h": 13.91,
-      "tipo": "texto",
-      "html": "remoção",
-      "fonte": "Book Antiqua",
-      "peso": 400,
-      "italico": false,
-      "pt": 30.0,
-      "cor": "#6c6258",
-      "espaco": 0.0,
-      "caixa": 0,
-      "ha": 1,
-      "va": 128,
-      "mx": 0.0,
-      "my": 0.0
-     },
-     {
-      "x": 0.0,
-      "y": 322.38,
+      "y": 299.01,
       "w": 34.0,
       "h": 0.0,
       "tipo": "linha",
@@ -3124,11 +3080,11 @@
      },
      {
       "x": 39.0,
-      "y": 309.47,
+      "y": 292.56,
       "w": 119.0,
-      "h": 26.82,
+      "h": 13.91,
       "tipo": "texto",
-      "html": "remoção de um bairro a outro",
+      "html": "remoção",
       "fonte": "Book Antiqua",
       "peso": 400,
       "italico": false,
@@ -3143,11 +3099,55 @@
      },
      {
       "x": 0.0,
-      "y": 339.29,
-      "w": 158.0,
-      "h": 21.66,
+      "y": 312.43,
+      "w": 34.0,
+      "h": 7.0,
+      "tipo": "forma",
+      "forma": "retangulo",
+      "camadas": [
+       {
+        "classe": "SimpleFill",
+        "cor": null,
+        "borda": null,
+        "largura": 0.26,
+        "traco": "no"
+       },
+       {
+        "classe": "SimpleLine",
+        "cor": "#2e1e0f",
+        "largura": 0.6,
+        "traco": "solid",
+        "tracejado": "0.4;0.9",
+        "ponta": "round"
+       }
+      ]
+     },
+     {
+      "x": 39.0,
+      "y": 309.47,
+      "w": 119.0,
+      "h": 13.91,
       "tipo": "texto",
-      "html": "interdição: distritos industriais e restrição à expansão urbana; expropriação: desapropriação e bacias do plano de drenagem; remoção: cheia máxima do plano de macrodrenagem e o desfavelamento. Onde dois processos se sobrepõem, o de cima fica só com a linha grossa e o de baixo com a hachura.",
+      "html": "proteção residencial",
+      "fonte": "Book Antiqua",
+      "peso": 400,
+      "italico": false,
+      "pt": 30.0,
+      "cor": "#6c6258",
+      "espaco": 0.0,
+      "caixa": 0,
+      "ha": 1,
+      "va": 128,
+      "mx": 0.0,
+      "my": 0.0
+     },
+     {
+      "x": 0.0,
+      "y": 326.38,
+      "w": 158.0,
+      "h": 16.49,
+      "tipo": "texto",
+      "html": "Seta: de um bairro a outro. Proteção: espelho da interdição. Na sobreposição, o de cima fica em linha. Nenhuma lei nomeia raça, mas a exclusão e a remoção caem entre as manchas mais negras, e a proteção, entre as mais brancas.",
       "fonte": "Book Antiqua",
       "peso": 400,
       "italico": true,
@@ -3162,7 +3162,7 @@
      },
      {
       "x": 0.0,
-      "y": 362.95,
+      "y": 344.88,
       "w": 158.0,
       "h": 42.32,
       "tipo": "texto",
@@ -3181,7 +3181,7 @@
      },
      {
       "x": 0.75,
-      "y": 408.54,
+      "y": 390.46,
       "w": 5.5,
       "h": 5.5,
       "tipo": "forma",
@@ -3198,7 +3198,7 @@
      },
      {
       "x": 10.0,
-      "y": 406.27,
+      "y": 388.19,
       "w": 148.0,
       "h": 10.04,
       "tipo": "texto",
@@ -3217,7 +3217,7 @@
      },
      {
       "x": 0.75,
-      "y": 418.58,
+      "y": 400.5,
       "w": 5.5,
       "h": 5.5,
       "tipo": "forma",
@@ -3234,7 +3234,7 @@
      },
      {
       "x": 10.0,
-      "y": 416.31,
+      "y": 398.23,
       "w": 148.0,
       "h": 10.04,
       "tipo": "texto",
@@ -3253,7 +3253,7 @@
      },
      {
       "x": 0.75,
-      "y": 428.62,
+      "y": 410.54,
       "w": 5.5,
       "h": 5.5,
       "tipo": "forma",
@@ -3270,7 +3270,7 @@
      },
      {
       "x": 10.0,
-      "y": 426.35,
+      "y": 408.27,
       "w": 148.0,
       "h": 10.04,
       "tipo": "texto",
@@ -3289,7 +3289,7 @@
      },
      {
       "x": 0.75,
-      "y": 438.65,
+      "y": 420.58,
       "w": 5.5,
       "h": 5.5,
       "tipo": "forma",
@@ -3306,7 +3306,7 @@
      },
      {
       "x": 10.0,
-      "y": 436.38,
+      "y": 418.31,
       "w": 148.0,
       "h": 10.04,
       "tipo": "texto",
@@ -3325,7 +3325,7 @@
      },
      {
       "x": 0.0,
-      "y": 451.87,
+      "y": 452.61,
       "w": 158.0,
       "h": 0.0,
       "tipo": "linha",
@@ -3352,7 +3352,7 @@
      },
      {
       "x": 0.0,
-      "y": 454.87,
+      "y": 455.61,
       "w": 158.0,
       "h": 17.79,
       "tipo": "texto",
@@ -3371,7 +3371,7 @@
      },
      {
       "x": 0.0,
-      "y": 473.65,
+      "y": 474.4,
       "w": 158.0,
       "h": 10.47,
       "tipo": "texto",
@@ -3390,7 +3390,7 @@
      },
      {
       "x": 0.0,
-      "y": 485.62,
+      "y": 486.37,
       "w": 158.0,
       "h": 6.0,
       "tipo": "texto",
@@ -3416,24 +3416,24 @@
    "titulo": "F2 voto",
    "opaca": false,
    "arquivo": "04_F2_voto.webp",
-   "largura": 1904,
-   "altura": 1696,
-   "largura_mm": 667.0,
+   "largura": 2539,
+   "altura": 2261,
+   "largura_mm": 666.9,
    "altura_mm": 594.0,
    "ampliacoes": true,
    "titulo_img": {
     "arquivo": "04_F2_voto_titulo.webp",
-    "largura": 540,
-    "altura": 92,
+    "largura": 720,
+    "altura": 123,
     "largura_mm": 94.6,
-    "altura_mm": 16.1
+    "altura_mm": 16.2
    },
    "legenda_img": {
     "arquivo": "04_F2_voto_legenda.webp",
-    "largura": 922,
-    "altura": 3045,
-    "largura_mm": 161.6,
-    "altura_mm": 533.6
+    "largura": 1229,
+    "altura": 3975,
+    "largura_mm": 161.5,
+    "altura_mm": 522.4
    },
    "legenda": {
     "titulo": [
@@ -6339,23 +6339,23 @@
    "titulo": "F3 tipologia",
    "opaca": false,
    "arquivo": "05_F3_tipologia.webp",
-   "largura": 1904,
-   "altura": 1696,
-   "largura_mm": 667.0,
+   "largura": 2539,
+   "altura": 2261,
+   "largura_mm": 666.9,
    "altura_mm": 594.0,
    "ampliacoes": true,
    "titulo_img": {
     "arquivo": "05_F3_tipologia_titulo.webp",
-    "largura": 843,
-    "altura": 126,
-    "largura_mm": 147.7,
+    "largura": 1125,
+    "altura": 168,
+    "largura_mm": 147.9,
     "altura_mm": 22.1
    },
    "legenda_img": {
     "arquivo": "05_F3_tipologia_legenda.webp",
-    "largura": 922,
-    "altura": 2981,
-    "largura_mm": 161.6,
+    "largura": 1229,
+    "altura": 3975,
+    "largura_mm": 161.5,
     "altura_mm": 522.4
    },
    "legenda": {
@@ -7763,23 +7763,23 @@
    "titulo": "F4a fogo",
    "opaca": false,
    "arquivo": "06_F4a_fogo.webp",
-   "largura": 1904,
-   "altura": 1696,
-   "largura_mm": 667.0,
+   "largura": 2539,
+   "altura": 2261,
+   "largura_mm": 666.9,
    "altura_mm": 594.0,
    "ampliacoes": true,
    "titulo_img": {
     "arquivo": "06_F4a_fogo_titulo.webp",
-    "largura": 574,
-    "altura": 115,
-    "largura_mm": 100.6,
+    "largura": 766,
+    "altura": 154,
+    "largura_mm": 100.7,
     "altura_mm": 20.2
    },
    "legenda_img": {
     "arquivo": "06_F4a_fogo_legenda.webp",
-    "largura": 926,
-    "altura": 2981,
-    "largura_mm": 162.3,
+    "largura": 1234,
+    "altura": 3975,
+    "largura_mm": 162.2,
     "altura_mm": 522.4
    },
    "legenda": {
@@ -8930,24 +8930,24 @@
    "titulo": "F4b terra",
    "opaca": false,
    "arquivo": "07_F4b_terra.webp",
-   "largura": 1904,
-   "altura": 1696,
-   "largura_mm": 667.0,
+   "largura": 2539,
+   "altura": 2261,
+   "largura_mm": 666.9,
    "altura_mm": 594.0,
    "ampliacoes": true,
    "titulo_img": {
     "arquivo": "07_F4b_terra_titulo.webp",
-    "largura": 864,
-    "altura": 75,
-    "largura_mm": 151.4,
-    "altura_mm": 13.1
+    "largura": 1154,
+    "altura": 101,
+    "largura_mm": 151.7,
+    "altura_mm": 13.3
    },
    "legenda_img": {
     "arquivo": "07_F4b_terra_legenda.webp",
-    "largura": 922,
-    "altura": 3043,
-    "largura_mm": 161.6,
-    "altura_mm": 533.2
+    "largura": 1229,
+    "altura": 4058,
+    "largura_mm": 161.5,
+    "altura_mm": 533.3
    },
    "legenda": {
     "titulo": [
@@ -10140,24 +10140,24 @@
    "titulo": "F4c água",
    "opaca": false,
    "arquivo": "08_F4c_agua.webp",
-   "largura": 1904,
-   "altura": 1696,
-   "largura_mm": 667.0,
+   "largura": 2539,
+   "altura": 2261,
+   "largura_mm": 666.9,
    "altura_mm": 594.0,
    "ampliacoes": true,
    "titulo_img": {
     "arquivo": "08_F4c_agua_titulo.webp",
-    "largura": 862,
-    "altura": 78,
+    "largura": 1150,
+    "altura": 105,
     "largura_mm": 151.1,
-    "altura_mm": 13.7
+    "altura_mm": 13.8
    },
    "legenda_img": {
     "arquivo": "08_F4c_agua_legenda.webp",
-    "largura": 922,
-    "altura": 3047,
-    "largura_mm": 161.6,
-    "altura_mm": 533.9
+    "largura": 1229,
+    "altura": 4063,
+    "largura_mm": 161.5,
+    "altura_mm": 534.0
    },
    "legenda": {
     "titulo": [
@@ -11513,24 +11513,24 @@
    "titulo": "F4d ar",
    "opaca": false,
    "arquivo": "09_F4d_ar.webp",
-   "largura": 1904,
-   "altura": 1696,
-   "largura_mm": 667.0,
+   "largura": 2539,
+   "altura": 2261,
+   "largura_mm": 666.9,
    "altura_mm": 594.0,
    "ampliacoes": true,
    "titulo_img": {
     "arquivo": "09_F4d_ar_titulo.webp",
-    "largura": 392,
-    "altura": 89,
+    "largura": 523,
+    "altura": 118,
     "largura_mm": 68.7,
-    "altura_mm": 15.6
+    "altura_mm": 15.5
    },
    "legenda_img": {
     "arquivo": "09_F4d_ar_legenda.webp",
-    "largura": 922,
-    "altura": 2981,
-    "largura_mm": 161.6,
-    "altura_mm": 522.4
+    "largura": 1229,
+    "altura": 4062,
+    "largura_mm": 161.5,
+    "altura_mm": 533.8
    },
    "legenda": {
     "titulo": [
@@ -12680,23 +12680,23 @@
    "titulo": "F5 saúde",
    "opaca": false,
    "arquivo": "10_F5_saude.webp",
-   "largura": 1904,
-   "altura": 1696,
-   "largura_mm": 667.0,
+   "largura": 2539,
+   "altura": 2261,
+   "largura_mm": 666.9,
    "altura_mm": 594.0,
    "ampliacoes": true,
    "titulo_img": {
     "arquivo": "10_F5_saude_titulo.webp",
-    "largura": 646,
-    "altura": 98,
-    "largura_mm": 113.2,
-    "altura_mm": 17.2
+    "largura": 862,
+    "altura": 130,
+    "largura_mm": 113.3,
+    "altura_mm": 17.1
    },
    "legenda_img": {
     "arquivo": "10_F5_saude_legenda.webp",
-    "largura": 922,
-    "altura": 2981,
-    "largura_mm": 161.6,
+    "largura": 1229,
+    "altura": 3975,
+    "largura_mm": 161.5,
     "altura_mm": 522.4
    },
    "legenda": {
@@ -14784,23 +14784,23 @@
    "titulo": "F6 (re)existências",
    "opaca": false,
    "arquivo": "11_F6.webp",
-   "largura": 1904,
-   "altura": 1696,
-   "largura_mm": 667.0,
+   "largura": 2539,
+   "altura": 2261,
+   "largura_mm": 666.9,
    "altura_mm": 594.0,
    "ampliacoes": true,
    "titulo_img": {
     "arquivo": "11_F6_titulo.webp",
-    "largura": 863,
-    "altura": 87,
-    "largura_mm": 151.2,
-    "altura_mm": 15.2
+    "largura": 1151,
+    "altura": 115,
+    "largura_mm": 151.3,
+    "altura_mm": 15.1
    },
    "legenda_img": {
     "arquivo": "11_F6_legenda.webp",
-    "largura": 922,
-    "altura": 2723,
-    "largura_mm": 161.6,
+    "largura": 1230,
+    "altura": 3631,
+    "largura_mm": 161.7,
     "altura_mm": 477.2
    },
    "legenda": {
@@ -16456,10 +16456,10 @@
    },
    "nome": {
     "arquivo": "amp02_nome.webp",
-    "x": 580.84,
-    "y": 404.27,
-    "w": 67.96,
-    "h": 8.06
+    "x": 580.77,
+    "y": 407.41,
+    "w": 67.77,
+    "h": 4.47
    }
   },
   {
@@ -16474,10 +16474,10 @@
    },
    "nome": {
     "arquivo": "amp05_nome.webp",
-    "x": 595.55,
-    "y": 557.72,
-    "w": 38.19,
-    "h": 4.55
+    "x": 595.75,
+    "y": 557.4,
+    "w": 37.83,
+    "h": 4.47
    }
   },
   {
@@ -16492,10 +16492,10 @@
    },
    "nome": {
     "arquivo": "amp06_nome.webp",
-    "x": 114.56,
-    "y": 86.53,
-    "w": 53.25,
-    "h": 8.06
+    "x": 114.79,
+    "y": 86.42,
+    "w": 52.8,
+    "h": 7.88
    }
   },
   {
@@ -16510,10 +16510,10 @@
    },
    "nome": {
     "arquivo": "amp07_nome.webp",
-    "x": 576.99,
-    "y": 308.29,
-    "w": 66.21,
-    "h": 13.31
+    "x": 577.62,
+    "y": 311.53,
+    "w": 65.41,
+    "h": 9.72
    }
   },
   {
@@ -16528,10 +16528,10 @@
    },
    "nome": {
     "arquivo": "amp10_nome.webp",
-    "x": 517.08,
-    "y": 344.37,
-    "w": 63.76,
-    "h": 13.31
+    "x": 517.21,
+    "y": 347.52,
+    "w": 63.3,
+    "h": 9.72
    }
   },
   {
@@ -16546,10 +16546,10 @@
    },
    "nome": {
     "arquivo": "amp13_nome.webp",
-    "x": 347.17,
-    "y": 10.86,
-    "w": 67.96,
-    "h": 15.41
+    "x": 347.26,
+    "y": 10.77,
+    "w": 67.77,
+    "h": 18.39
    }
   }
  ],
