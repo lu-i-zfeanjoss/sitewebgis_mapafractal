@@ -198,14 +198,26 @@ body.sem-painel #faixa-fotos{right:16px}
 #janela-foto .acoes .ao-mural-foto{background:var(--charcoal-brown);color:var(--papel)}
 #janela-foto .acoes .nav{background:#3436330f;color:var(--charcoal-brown)}
 @keyframes janela-surge{from{opacity:0;transform:translateY(16px) scale(.98)}}
-@media (prefers-reduced-motion:reduce){#faixa-fotos,#faixa-fotos li button,#janela-foto[open]{animation:none;transition:none}}
+@media (prefers-reduced-motion:reduce){#faixa-fotos,#faixa-fotos li button,#janela-foto[open],aside{animation:none;transition:none}}
 
+/* puxador da gaveta: só no celular (2026-12-08, pendência do Panorama) */
+.puxador{display:none}
 @media(max-width:820px){
-  #faixa-fotos{left:8px;right:8px;bottom:calc(44vh + 74px);padding:8px}
+  #faixa-fotos{left:8px;right:8px;bottom:calc(var(--painel-h, 0px) + 74px);padding:8px}
   #faixa-fotos .cab{display:none}
   #janela-foto[open]{grid-template-columns:1fr}
   #dica{display:none}
-  aside{left:8px;right:8px;top:auto;bottom:66px;width:auto;height:44vh}
+  aside{left:8px;right:8px;top:auto;bottom:66px;width:auto;height:auto;max-height:min(72vh,calc(100vh - 150px));padding:0 16px 16px;gap:12px;
+    transition:max-height .35s cubic-bezier(.2,.8,.2,1)}
+  aside.recolhido{max-height:52px;overflow:hidden}
+  aside.recolhido>:not(.puxador){display:none}
+  .puxador{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:6px;position:sticky;top:0;z-index:2;
+    margin:0 -16px;padding:8px 16px 10px;cursor:pointer;background:#fffffff7;box-shadow:0 6px 10px -8px #34363333;border-radius:18px 18px 0 0;
+    font:600 12px/16px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--charcoal-brown)}
+  .puxador::before{content:"";width:40px;height:4px;border-radius:2px;background:var(--fio-claro)}
+  .puxador .seta{display:inline-block;margin-left:6px;transition:transform .3s}
+  aside:not(.recolhido) .puxador .seta{transform:rotate(180deg)}
+  h1{font-size:22px}
   #doca{left:8px;right:8px;transform:none;justify-content:flex-start}
 }
 </style>
@@ -218,6 +230,7 @@ body.sem-painel #faixa-fotos{right:16px}
 <div id="aviso" role="status"><div class="carga"><p class="rotulo">Mapa-fractal</p><p id="aviso-txt">Carregando as folhas…</p><span class="carregador" aria-hidden="true"></span><p id="aviso-pct">0%</p></div></div>
 
 <aside id="painel" class="flutua">
+  <button type="button" class="puxador" id="puxador" aria-expanded="true" aria-controls="painel"><span>Camadas e ampliações<span class="seta" aria-hidden="true">▾</span></span></button>
   <div class="hachura" aria-hidden="true"></div>
   <p class="rotulo">Mapa-fractal folha a folha: clique numa folha para ler a legenda</p>
   <h1 id="titulo">Cada folha, uma camada</h1>

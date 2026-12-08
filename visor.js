@@ -86,6 +86,7 @@ function redimensionar() {
   const painel = document.getElementById('painel'), largo = matchMedia('(min-width: 821px)').matches;
   const ocupado = !painel.hidden && largo ? painel.offsetWidth + 16 : 0;
   const embaixo = !painel.hidden && !largo ? painel.offsetHeight : 0;
+  document.documentElement.style.setProperty('--painel-h', `${embaixo}px`);
   camera.aspect = w / h;
   camera.setViewOffset(w, h, ocupado / 2, (embaixo + 50) / 2, w, h);
   camera.updateProjectionMatrix();
@@ -604,6 +605,21 @@ function escolherAmpliacao(n) {
   mostrarFotos(n);
   enquadrar();
   rodape();
+  if (n !== null) mostrarFicha();
+}
+// a seção das ampliações fica no fim do painel, depois das onze folhas: sem rolar, a ficha ficava abaixo da dobra
+function mostrarFicha() {
+  const painel = document.getElementById('painel');
+  if (painel.hidden) document.getElementById('bt-camadas').click();
+  abrirGaveta(true);
+  requestAnimationFrame(() => {
+    const secao = document.getElementById('ampliacoes'), ficha = document.getElementById('amp-ficha');
+    const puxa = document.getElementById('puxador').offsetHeight * (getComputedStyle(document.getElementById('puxador')).display === 'none' ? 0 : 1);
+    // começo da seção (chips e ficha); se não couber, o começo da ficha
+    let alvo = secao.offsetTop - puxa - 12;
+    if (ficha.offsetTop + ficha.offsetHeight - alvo > painel.clientHeight) alvo = ficha.offsetTop - puxa - 64;
+    painel.scrollTo({ top: Math.max(0, alvo), behavior: calmo ? 'auto' : 'smooth' });
+  });
 }
 
 const NOME_MODO = { plano: 'Vista plana', pilha: 'Pilha', cascata: 'Cascata', aberto: 'Aberto' };
@@ -694,6 +710,16 @@ btCamadas.onclick = () => {
   btCamadas.setAttribute('aria-pressed', String(!painel.hidden));
   redimensionar();
 };
+const puxador = document.getElementById('puxador'), celular = matchMedia('(max-width: 820px)');
+function abrirGaveta(aberta) {
+  if (!celular.matches) aberta = true;
+  painel.classList.toggle('recolhido', !aberta);
+  puxador.setAttribute('aria-expanded', String(aberta));
+}
+puxador.onclick = () => abrirGaveta(painel.classList.contains('recolhido'));
+abrirGaveta(false);
+celular.addEventListener('change', () => abrirGaveta(false));
+new ResizeObserver(redimensionar).observe(painel);
 const btDoca = document.getElementById('bt-doca');
 btDoca.onclick = () => {
   const min = document.getElementById('doca').classList.toggle('min');
@@ -782,8 +808,6 @@ function clicar(e) {
   const n = ampliacaoNoPonto(alvos);
   if (n !== null) {                                             // clique numa ampliação: destaque e ficha no painel
     escolherAmpliacao(ampEscolhida === n ? null : n);
-    if (painel.hidden) btCamadas.click();
-    document.getElementById('amp-ficha').scrollIntoView({ behavior: calmo ? 'auto' : 'smooth', block: 'nearest' });
     return;
   }
   if (ampEscolhida !== null) { escolherAmpliacao(null); return; }   // clique fora da ampliação: ela desce e a seleção se desfaz
@@ -998,7 +1022,8 @@ async function carregar() {
   const resposta = await fetch(base + 'placas.json');
   if (!resposta.ok) throw new Error(`placas.json não encontrado em ${base}`);
   const dados = await resposta.json();
-  nomeCidade = dados.cidade.charAt(0).toUpperCase() + dados.cidade.slice(1);
+  const NOMES = { catanduva: 'Catanduva', marilia: 'Marília', araraquara: 'Araraquara' };
+  nomeCidade = NOMES[dados.cidade] || dados.cidade.charAt(0).toUpperCase() + dados.cidade.slice(1);
   document.getElementById('titulo').textContent = `${nomeCidade}, folha a folha`;
   document.title = `${nomeCidade}: mapa-fractal folha a folha`;
   progresso(0, dados.placas.length, `Carregando as folhas de ${nomeCidade}…`);

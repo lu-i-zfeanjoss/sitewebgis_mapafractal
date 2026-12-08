@@ -175,6 +175,7 @@ a.cartao:hover .img{transform:scale(1.05)}
 .cartao .ir{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:8px 14px;border-radius:999px;background:var(--papel);
   color:var(--charcoal-brown);font:600 12px/16px var(--sans)}
 .cartao.breve{cursor:default}
+.cartao .cobre{position:absolute;inset:0;z-index:3;border-radius:inherit}
 .cartao.breve .img{filter:grayscale(1) contrast(.9);opacity:.55}
 /* cidades sem folhas ainda: papel com a hachura da revista no lugar da imagem */
 .cartao .vazio{position:absolute;inset:0;background-image:repeating-linear-gradient(45deg,#ffffff1f 0 1.5px,transparent 1.5px 9px)}
@@ -486,6 +487,24 @@ function abrirFoto(f) {
 }
 document.getElementById('jf-fechar').addEventListener('click', () => janelaFoto.close());
 janelaFoto.addEventListener('click', ev => { if (ev.target === janelaFoto) janelaFoto.close(); });
+// Araraquara e Marília (2026-12-08): o cartão "em preparação" vira link quando placas/<cidade>/placas.json existir
+// no site (gerar_placas.py e publicar_site.py da cidade); nada a editar aqui quando as folhas ficarem prontas
+for (const c of document.querySelectorAll('.cartao.breve[data-cidade]')) {
+  const cid = c.dataset.cidade;
+  fetch(`${raiz}placas/${cid}/placas.json`, { method: 'HEAD', cache: 'no-store' }).then(r => {
+    if (!r.ok) return;
+    // o cartão fica (o filtro das fotos já está ligado nele) e ganha um link que o cobre inteiro
+    c.classList.remove('breve'); c.removeAttribute('aria-disabled');
+    c.querySelector('.estado').className = 'estado pronta';
+    c.querySelector('.estado').textContent = 'Folhas prontas';
+    c.querySelector('.pe p').textContent = 'As folhas do mapa-fractal, da F0 à F6.';
+    const ir = document.createElement('span'); ir.className = 'ir'; ir.textContent = 'Abrir as folhas →';
+    c.querySelector('.pe').append(ir);
+    const a = document.createElement('a'); a.className = 'cobre'; a.href = `mapa.html?cidade=${cid}`;
+    a.setAttribute('aria-label', `Abrir as folhas de ${c.dataset.nome || cid}`);
+    c.append(a);
+  }).catch(() => {});
+}
 // filtro por cidade: o mouse num cartão apaga as fotos das outras cidades; cidade sem foto ainda ganha o aviso
 const aviso = document.getElementById('aviso-cidade');
 for (const c of document.querySelectorAll('.cartao[data-cidade]')) {
