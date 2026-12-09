@@ -127,6 +127,21 @@ aside li button{font:inherit;background:none;border:0;padding:0;color:var(--terr
 .foto,.vazio{border-radius:12px}
 .card.c .foto{border-radius:50%}
 .card .txt{border-radius:0 0 10px 10px}
+/* fotos em papel dobrado (pedido de Luiz, 09/12), como a dobrado() da página inicial: folha #fbfaf7 com quinas tortas,
+   foto com 2 px de margem, faces, vinco e brilho; cor original (só contraste), sem etiqueta e sem boiar */
+.dobra{position:relative;display:block;width:100%;aspect-ratio:3/2;filter:drop-shadow(0 1px 1px #3436332e) drop-shadow(4px 10px 14px #3436333d)}
+.dobra .folha{position:absolute;inset:0;background:#fbfaf7;overflow:hidden}
+.dobra .folha i{position:absolute;inset:0;pointer-events:none;transition:opacity .4s ease}
+.dobra img.foto{position:absolute;inset:2px;width:calc(100% - 4px);height:calc(100% - 4px);aspect-ratio:auto;object-fit:cover;border:0;border-radius:0;margin:0;background:none;filter:contrast(1.04)}
+.dobra .faces{mix-blend-mode:overlay}
+.dobra .vinco{mix-blend-mode:hard-light;opacity:.9}
+.dobra .brilho{background:linear-gradient(var(--a,115deg),#0000 32%,#ffffff38 44%,#ffffff0a 52%,#0000 62%)}
+.card:hover .dobra .faces{opacity:.35}.card:hover .dobra .vinco{opacity:.4}
+.card.sel .dobra img.foto{outline:none}
+.card.sel .dobra .folha::after{content:"";position:absolute;inset:0;border:3px solid var(--c);pointer-events:none}
+.dobra.redonda{aspect-ratio:1;width:72%;margin:0 auto}
+.dobra.redonda .folha,.dobra.redonda .folha::after{border-radius:50%}
+
 .nucleo i{border-radius:14px}
 .bilhete{border-radius:0 12px 12px 0}
 aside{border-radius:18px 0 0 18px}
@@ -222,11 +237,24 @@ let lente='gente',chip=0,sel=null;
  h+='<text class="rotrio" x="'+D.rotrio[0]+'" y="'+D.rotrio[1]+'">rio São Domingos</text>';
  $('#base').innerHTML=h;}
 
+// papel dobrado: sorteio fixo semeado pelo id da foto (mesmo desenho a cada visita)
+function sementeDobra(s){let h=2166136261;for(let k=0;k<s.length;k++){h^=s.charCodeAt(k);h=Math.imul(h,16777619);}return h>>>0;}
+function sorteioDobra(seed){let x=seed>>>0||1;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return((x>>>0)%10000)/10000;};}
+function dobra(id,alt,src,red){
+ const r=sorteioDobra(sementeDobra(id)),cols=1+Math.round(r()),lins=2+Math.round(r()),q=()=>(r()*2.2).toFixed(1);
+ const clip=red?'':'clip-path:polygon('+q()+'% '+q()+'%,'+(100-q())+'% '+q()+'%,'+(100-q())+'% '+(100-q())+'%,'+q()+'% '+(100-q())+'%)';
+ const vx=[],vy=[],escuro='#00000047',claro='#ffffff3d';
+ for(let c=1;c<=cols;c++){const x=(c/(cols+1)*100).toFixed(2);vx.push('linear-gradient(90deg,#0000 calc('+x+'% - 3px),#ffffffb3 calc('+x+'% - .6px),#00000073 calc('+x+'% + .8px),#0000 calc('+x+'% + 4px))');}
+ for(let l=1;l<=lins;l++){const y=(l/(lins+1)*100).toFixed(2);vy.push('linear-gradient(180deg,#0000 calc('+y+'% - 3px),#ffffffa6 calc('+y+'% - .6px),#0000006b calc('+y+'% + .8px),#0000 calc('+y+'% + 4px))');}
+ const faixas=(n,ang)=>{const p=[];for(let k=0;k<=n;k++){const a=(k/(n+1)*100).toFixed(2),b=((k+1)/(n+1)*100).toFixed(2),c=(k+Math.round(r()))%2?escuro:claro;p.push(c+' '+a+'% '+b+'%');}return 'linear-gradient('+ang+','+p.join(',')+')';};
+ const faces=[faixas(cols,'90deg'),faixas(lins,'180deg')].join(','),a=100+Math.round(r()*40);
+ return '<span class="dobra'+(red?' redonda':'')+'"><span class="folha" style="'+clip+'"><img class="foto" alt="'+esc(alt)+'" src="'+src+'"><i class="faces" style="background-image:'+faces+'"></i><i class="vinco" style="background-image:'+[...vx,...vy].join(',')+'"></i><i class="brilho" style="--a:'+a+'deg"></i></span></span>';
+}
 mural.insertAdjacentHTML('beforeend',D.exp.map(e=>{
  const p=D.pos[e.n],f=e.fotos;let im;
  if(!f.length) im='<div class="vazio">sem imagem no acervo</div>';
- else if(e.par) im='<div class="par">'+f.map(x=>'<img class="foto" alt="'+esc(x[1])+'" src="'+D.img[x[0]]+'">').join('')+'</div>';
- else im='<img class="foto" alt="'+esc(f[0][1])+'" src="'+D.img[f[0][0]]+'">';
+ else if(e.par) im='<div class="par">'+f.map(x=>dobra(x[0],x[1],D.img[x[0]],false)).join('')+'</div>';
+ else im=dobra(f[0][0],f[0][1],D.img[f[0][0]],/(^|\s)c(\s|$)/.test(p[3]));
  return '<button class="card '+p[3]+'" id="c'+e.n+'" data-n="'+e.n+'" style="left:'+p[0]+'px;top:'+p[1]+'px;width:'+p[2]+'px;--c:'+cor(e)+'">'+im+'<span class="txt"><span class="cod">'+esc(e.code)+'</span><b>'+esc(e.t)+'</b><small>'+esc(e.lug[0][0])+', '+esc(e.anos)+'</small></span></button>';
 }).join(''));
 const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','fios');mural.appendChild(svg);
@@ -235,7 +263,7 @@ const svgT=document.createElementNS('http://www.w3.org/2000/svg','svg');svgT.set
 
 // linhas de chamada até as células
 function chamadas(){let h='';
- D.exp.forEach(e=>{const c=$('#c'+e.n),fo=c.querySelector('.foto,.vazio');const L=c.offsetLeft,T=c.offsetTop,Wc=c.offsetWidth,Hf=fo?fo.offsetHeight:100;
+ D.exp.forEach(e=>{const c=$('#c'+e.n),fo=c.querySelector('.dobra,.vazio');const L=c.offsetLeft,T=c.offsetTop,Wc=c.offsetWidth,Hf=fo?fo.offsetHeight:100;
   D.f6[e.n].forEach(num=>{const x=D.mapa.hx[num];if(!x)return;const [hx,hy]=x.c;
    const dir=hx>L+Wc?1:(hx<L?-1:0);let sx,sy;
    if(dir===1){sx=L+Wc;sy=T+Hf/2;}else if(dir===-1){sx=L;sy=T+Hf/2;}else{sx=L+Wc/2;sy=hy>T?T+c.offsetHeight:T;}
